@@ -1,4 +1,4 @@
-import { toggleSaved, isSaved, stopSpeech, esc } from './shared.js';
+import { toggleSaved, isSaved, stopSpeech, esc, icon } from './shared.js';
 
 const music = [
   { id: 'primeira-luz', title: 'Primeira luz', source: 'Theofides', type: 'Instrumental', length: '0:58', file: 'primeira-luz.mp3', description: 'Piano e harpa anunciam o dia em uma peça breve para a oração da manhã.' },
@@ -26,7 +26,7 @@ export const mediaSearch = [
 
 function cover(item, kind) {
   if (item.file) return '<img class="mf-cover" alt="" src="' + fileURL(item.id + '.jpg') + '">';
-  return '<span class="mf-mark mf-' + kind + '" aria-hidden="true">' + (kind === 'musicas' ? '♫' : '▶') + '</span>';
+  return '<span class="mf-mark mf-' + kind + '" aria-hidden="true">' + icon(kind === 'musicas' ? 'music' : 'video', 26) + '</span>';
 }
 function selectionLinks(items, kind) {
   return items.map(item => '<a class="mf-item" href="#' + kind + '/' + item.id + '">' + cover(item, kind) +
@@ -43,7 +43,7 @@ function localPlayback(item, isVideo) {
     '<label class="mf-repeat"><input type="checkbox" data-loop> Repetir esta faixa</label>';
 }
 function youtubePlayback(item) {
-  return '<div class="mf-embed"><button type="button" class="mf-embed-trigger" data-embed aria-label="Carregar ' + esc(item.title) + ' do YouTube"><span class="mf-play" aria-hidden="true">▶</span><span>Reproduzir do YouTube</span></button></div>' +
+  return '<div class="mf-embed"><button type="button" class="mf-embed-trigger" data-embed aria-label="Carregar ' + esc(item.title) + ' do YouTube"><span class="mf-play" aria-hidden="true">'+icon('play',22)+'</span><span>Reproduzir do YouTube</span></button></div>' +
     '<div class="row mf-actions"><a class="btn" href="' + watchURL(item) + '" target="_blank" rel="noopener noreferrer">Abrir no YouTube</a>' +
     (item.official ? '<a class="btn" href="' + item.official + '" target="_blank" rel="noopener noreferrer">Página oficial</a>' : '') + '</div><small class="muted">O vídeo precisa de internet. Se o canal limitar a reprodução aqui, use o botão para abrir no YouTube.</small>';
 }

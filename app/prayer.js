@@ -1,4 +1,4 @@
-import {speak, stopSpeech, toggleSaved, isSaved, esc, haptic, markPrayed} from './shared.js';
+import {speak, stopSpeech, toggleSaved, isSaved, esc, haptic, markPrayed, icon} from './shared.js';
 
 const ROSARY_URL='https://www.vatican.va/special/rosary/documents/misteri_po.html';
 const MERCY_URL='https://www.vaticannews.va/pt/oracoes/terco-da-divina-misericordia.html';
@@ -79,7 +79,7 @@ function scriptureLink(ref){
  return href?'<a class="dv-scripture" href="'+href+'">'+esc(ref)+'</a>':esc(ref);
 }
 function paragraphs(content){return content.split('\n\n').map(p=>'<p>'+esc(p)+'</p>').join('');}
-function citation(label,url){return '<p class="dv-source"><a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a></p>';}
+function citation(label,url){return '<p class="dv-source"><a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' '+icon('external',13)+'</a></p>';}
 function surround(root,html){
  stopSpeech();
  root.innerHTML='<div class="dv stack">'+html+'</div>';
@@ -103,11 +103,11 @@ function voice(root,content){
 const voiceButton='<button type="button" class="btn" data-voice aria-pressed="false">Ouvir oração</button>';
 const voiceMsg='<small class="muted" role="status" data-voice-msg></small>';
 const markButton='<button type="button" class="btn" data-mark>Salvar nos favoritos</button>';
-function head(over,title,desc=''){return '<header class="dv-head"><p class="eyebrow">'+esc(over)+'</p><h1 class="section-title">'+esc(title)+'</h1>'+(desc?'<p class="muted">'+esc(desc)+'</p>':'')+'</header>';}
+function head(over,title,desc=''){return '<header class="dv-head"><h1 class="section-title">'+esc(title)+'</h1><p class="meta-line">'+esc(over)+'</p>'+(desc?'<p class="muted">'+esc(desc)+'</p>':'')+'</header>';}
 function linkCard(href,title,detail,over){
  return '<a class="dv-card panel" href="'+href+'"><span class="eyebrow">'+esc(over)+'</span><h2>'+esc(title)+'</h2><p>'+esc(detail)+'</p></a>';
 }
-function back(href,label){return '<a class="dv-back" href="'+href+'">‹ '+esc(label)+'</a>';}
+function back(href,label){return '<a class="dv-back" href="'+href+'">'+icon('left',14)+' '+esc(label)+'</a>';}
 function rosaries(root,slug){
  if(slug==='rosario')slug=read('lastGroup',dayGroup());
  if(!Object.hasOwn(mysteryGroups,slug)&&slug!=='misericordia'){
@@ -148,7 +148,7 @@ function rosaries(root,slug){
   const c=seq[pos];count.innerHTML=pos>=total?'Concluído':c&&c.bead?c.bead+'<small>de 10</small>':(pos+1)+'<small>de '+total+'</small>';
  }
  function panel(){
-  if(pos>=total)return '<section class="dv-panel panel"><p class="eyebrow">'+(isMercy?'Cinco dezenas rezadas':'Cinco mistérios contemplados')+'</p><h2>Terço concluído</h2><p>Permaneça por um momento em ação de graças pela intenção que apresentou.</p><div class="row dv-actions"><button class="btn btn-primary" data-restart>Rezar novamente</button><a class="btn" href="#caderno">Anotar no diário</a></div></section>';
+  if(pos>=total)return '<section class="dv-panel panel"><h2>Terço concluído</h2><p class="meta-line">'+(isMercy?'Cinco dezenas rezadas':'Cinco mistérios contemplados')+'</p><p>Permaneça por um momento em ação de graças pela intenção que apresentou.</p><div class="row dv-actions"><button class="btn btn-primary" data-restart>Rezar novamente</button><a class="btn" href="#caderno">Anotar no diário</a></div></section>';
   const current=seq[pos];
   return '<section class="panel dv-panel"><div class="dv-spread"><p class="eyebrow" data-label>'+esc(current.label)+'</p>'+selectGroup+'</div><div class="dv-progress" role="progressbar" aria-label="Progresso do terço" aria-valuenow="'+pos+'" aria-valuemin="0" aria-valuemax="'+total+'"><i style="width:'+((pos+1)/total*100)+'%"></i></div><article class="ro-text" aria-live="polite"><h2>'+esc(current.title)+'</h2><div class="reader-text dv-text">'+paragraphs(current.body)+'</div></article><div class="row dv-actions"><button class="btn" data-prev '+(pos===0?'disabled':'')+'>Voltar</button><button class="btn btn-primary" data-next>'+(pos===total-1?'Concluir terço':'Avançar')+'</button>'+voiceButton+'<button type="button" class="btn" data-flow aria-pressed="'+flow+'" title="Narra cada oração e avança sozinho">'+(flow?'Parar oração guiada':'Rezar ouvindo')+'</button></div>'+voiceMsg+'<p class="ro-keys"><kbd>→</kbd> ou <kbd>espaço</kbd> avança · <kbd>←</kbd> volta</p></section>'+
    (pos>0?'<details class="dv-reset"><summary>Recomeçar este terço</summary><p>A contagem desta sequência voltará à primeira oração.</p><button class="btn" data-restart>Recomeçar do início</button></details>':'');
