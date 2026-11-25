@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fbf9f3"><meta name="description" content="Sua capela diária. Acompanhe a liturgia católica, escute a Bíblia e reze o terço em português.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Theofides">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-startup-image" href="./launch/retrato.jpg" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
+<link rel="apple-touch-startup-image" href="./launch/paisagem.jpg" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:landscape)">
+<link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/apple.png">
+<link rel="preload" as="font" type="font/ttf" href="./fonts/baskervville.ttf" crossorigin><link rel="stylesheet" href="./style.css">
+<title>Theofides · Sua capela diária</title></head>
+<body>
+<div id="launch-screen" hidden><div class="launch-fallback">Theofides</div><picture><source media="(orientation:portrait)" srcset="./launch/retrato.jpg"><img src="./launch/paisagem.jpg" alt="" fetchpriority="high"></picture><a id="enter-chapel" href="#hoje" hidden>Entrar na capela</a></div>
+<script>
+(function(){
+ const screen=document.getElementById('launch-screen');
+ const preview=location.hash==='#abertura';
+ let first=true;
+ try{first=!sessionStorage.getItem('theofides.opened');sessionStorage.setItem('theofides.opened','1')}catch{}
+ if(preview||first||matchMedia('(display-mode:standalone)').matches||navigator.standalone){
+  screen.hidden=false;screen.setAttribute('aria-hidden',String(!preview));
+  if(preview)document.getElementById('enter-chapel').hidden=false;
+  else if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(()=>{if(location.hash!=='#abertura')screen.hidden=true},2500);
+  else screen.hidden=true;
+ }
+})();
+</script>
+<a href="#main" class="skip">Ir ao conteúdo</a>
+<header class="masthead"><div class="mast-inner">
+<a class="brand" href="#hoje" aria-label="Theofides, início"><img src="./icons/mark.svg" width="43" height="49" alt=""><span>Theofides</span></a>
+<nav class="nav-main" aria-label="Navegação principal"></nav>
+<div class="mast-actions"><button id="search-open" class="icon-button" aria-label="Buscar no Theofides" title="Buscar"></button><button id="profile" aria-label="Preferências pessoais" title="Preferências pessoais">✦</button></div>
+</div></header>
+<main id="main" class="wrap" tabindex="-1"></main>
+<footer class="footer wrap"><a class="footer-brand" href="#hoje">Theofides</a><div><a href="#ajustes">Instalar e usar offline</a><a href="#sobre">Sobre e fontes</a></div></footer>
+<nav id="mobile-nav" aria-label="Navegação no celular"></nav>
+<div id="toast" class="toast" role="status" hidden></div>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Buscar na capela</h2><button id="search-close" class="icon-button" aria-label="Fechar busca"></button></div><label class="search-box"><span id="search-glyph"></span><input id="search-input" placeholder="Oração, livro, santo ou devoção…" type="search" autocomplete="off" aria-label="Termo de busca"></label><div id="search-results"></div></dialog>
+<noscript>Ative o JavaScript para abrir a capela e acessar a biblioteca de orações.</noscript>
+<script type="module" src="./app.js"></script>
+</body></html>

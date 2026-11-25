@@ -1,0 +1,24 @@
+THEOFIDES
+Cópia independente, edição de 25 de novembro de 2026
+
+Guarde este ZIP no seu computador ou no seu backup. A pasta app contém o aplicativo completo com código editável, tela de abertura, Bíblia, orações, dados litúrgicos, fontes e mídias próprias. Você pode copiar essa pasta para outra hospedagem quando quiser. O funcionamento do aplicativo dispensa conta, assinatura e APIs do ChatGPT.
+
+Usar no iPhone ou compartilhar com outras pessoas
+1. No computador, descompacte o ZIP.
+2. Entre na sua conta Vercel em https://vercel.com/drop e arraste a pasta app (a que contém index.html). Escolha o nome do projeto e clique em Deploy.
+3. Abra o endereço HTTPS de produção no Safari. Toque em Compartilhar, Adicionar à Tela de Início, Abrir como App da Web (se aparecer) e Adicionar.
+4. Abra pelo ícone com internet e entre em “Instalar e usar offline”, no rodapé. Espere “Pronto para usar offline”. Depois experimente ativar o modo avião e abrir um salmo.
+5. Compartilhe o endereço de produção. No Android, abra-o no Chrome e use a opção de instalação do menu. Para distribuir abertamente, mantenha o endereço de produção com acesso público.
+
+Usar no computador sem hospedagem ou conexão
+Extraia todo o ZIP. No Windows com Python 3 instalado, abra ABRIR-NO-WINDOWS.bat. No Linux ou macOS com Python 3, execute “python3 abrir.py” dentro desta pasta. O navegador abre o Theofides em http://127.0.0.1:8765/. Use o mesmo endereço e perfil do navegador para reencontrar as anotações. A porta local só aceita conexões no próprio computador. A janela do inicializador pode ser fechada ao terminar.
+A abertura direta de app/index.html a partir do gerenciador de arquivos pode bloquear módulos e recursos. Use o inicializador ou o endereço HTTPS.
+
+O que funciona sem internet
+A Bíblia tem os 73 livros e os 150 salmos. O calendário de leituras de 2026 e 2027, as orações, as novenas e as mídias originais acompanham os arquivos. A narração usa a voz do aparelho. Para ouvi-la offline, teste uma voz em português instalada localmente. YouTube, páginas de fontes e consultas litúrgicas de outros anos dependem de conexão.
+
+Dados pessoais
+Favoritos, diário e progresso são guardados no navegador, por endereço. Eles não acompanham a mudança de hospedagem ou de aparelho. O ZIP preserva o aplicativo e os conteúdos distribuídos. Limpar os dados do navegador pode remover anotações e o conteúdo baixado. Um novo aparelho pode reinstalar pelo endereço HTTPS enquanto sua hospedagem existir.
+
+Atualizar a sua edição
+Os arquivos dentro de app são a própria aplicação. Preserve os créditos das fontes. Para liberar alterações, atualize a identificação cacheName em sw.js e a lista assets quando acrescentar ou remover arquivos. Publique no mesmo projeto e no mesmo domínio para preservar o endereço de instalação. A documentação do Vercel Drop está em https://vercel.com/changelog/vercel-drop.
