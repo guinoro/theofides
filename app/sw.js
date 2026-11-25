@@ -1,4 +1,5 @@
-const cacheName='theofides-2026-11-25-redesign-2';
+const cacheName='theofides-2026-11-25-audio';
+const audioCache='theofides-audio-v1';
 const assets=["./app.js", "./art/bible.webp", "./art/hero.webp", "./art/lilies.webp", "./art/rosary.webp", "./bible.js", "./daily.js", "./data/bible.json", "./data/daily-calendar.js", "./data/daily-license.txt", "./data/daily-saints.js", "./fonts/OFL-Baskervville.txt", "./fonts/OFL-DMSans.txt", "./fonts/baskervville-it.ttf", "./fonts/baskervville.ttf", "./fonts/dm.ttf", "./formation.js", "./icons/192.png", "./icons/512.png", "./icons/apple.png", "./icons/mark.svg", "./index.html", "./install.js", "./launch/paisagem.jpg", "./launch/retrato.jpg", "./manifest.webmanifest", "./media/ao-cair-da-tarde.jpg", "./media/ao-cair-da-tarde.mp3", "./media/media.css", "./media/oracao-da-manha.jpg", "./media/oracao-da-manha.mp4", "./media/oracao-da-manha.vtt", "./media/primeira-luz.jpg", "./media/primeira-luz.mp3", "./media/silencio-da-capela.jpg", "./media/silencio-da-capela.mp3", "./media.js", "./prayer.js", "./shared.js", "./style.css"];
 
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -7,14 +8,21 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
  await cache.put('./offline-ready',new Response('ready'));await self.skipWaiting();
 })()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{
- const names=await caches.keys();await Promise.all(names.filter(k=>k.startsWith('theofides-')&&k!==cacheName).map(k=>caches.delete(k)));await self.clients.claim();
+ const names=await caches.keys();await Promise.all(names.filter(k=>k.startsWith('theofides-')&&k!==cacheName&&k!==audioCache).map(k=>caches.delete(k)));await self.clients.claim();
 })()));
 self.addEventListener('fetch',event=>{
  const req=event.request,url=new URL(req.url);if(req.method!=='GET'||url.origin!==location.origin)return;
  event.respondWith((async()=>{
  const cache=await caches.open(cacheName);
  if(req.mode==='navigate'){const shell=await cache.match('./index.html');return shell||fetch(req)}
- const hit=await cache.match(req,{ignoreSearch:true});if(!hit)return fetch(req);
+ let hit=await cache.match(req,{ignoreSearch:true});
+ const isAudio=url.pathname.includes('/audio/')&&url.pathname.endsWith('.mp3');
+ if(!hit&&isAudio){
+  /* Orações gravadas: baixa o arquivo inteiro uma vez e passa a servir do aparelho, também offline. */
+  const audio=await caches.open(audioCache);hit=await audio.match(url.href);
+  if(!hit){try{const full=await fetch(url.href,{credentials:'same-origin'});if(full.ok&&full.status===200){await audio.put(url.href,full.clone());hit=full}}catch{}}
+ }
+ if(!hit)return fetch(req);
  const range=req.headers.get('Range');if(!range)return hit;
  const match=range.match(/^bytes=(\d*)-(\d*)$/);if(!match||(!match[1]&&!match[2]))return fetch(req);
  const buf=await hit.arrayBuffer(),size=buf.byteLength;
