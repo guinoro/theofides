@@ -73,17 +73,17 @@ function speakDevice(text,onEnd,onError,t){
   const voice=bestVoice();if(voice)u.voice=voice;u.rate=rate()*.95;u.pitch=.98;u.onend=next;u.onerror=e=>{if(t!==speechTicket)return;activeUtterance=null;toast('A voz do aparelho não conseguiu iniciar a leitura.');onError?.(e)};window.speechSynthesis.speak(u)}
  next();return true;
 }
-export function speak(text,onEnd,onError){
+export function speak(text,onEnd,onError,deviceText){
  stopSpeech();const t=speechTicket;setSession(text);
  const useRecorded=readStore('theofides.voiceMode','gravada')!=='aparelho';
  const go=()=>{
   if(t!==speechTicket)return;
   const file=useRecorded&&recorded&&recorded[textKey(text)];
-  if(!file)return speakDevice(text,onEnd,onError,t);
+  if(!file)return speakDevice(deviceText||text,onEnd,onError,t);
   const audio=player||(player=new Audio());audio.preload='auto';audio.src='./audio/'+file;activeAudio=audio;audio.preservesPitch=true;audio.playbackRate=rate();
   audio.onended=()=>{if(t!==speechTicket)return;activeAudio=null;onEnd?.()};
-  audio.onerror=()=>{if(t!==speechTicket)return;activeAudio=null;speakDevice(text,onEnd,onError,t)};
-  audio.play().catch(err=>{if(t!==speechTicket)return;if(err?.name==='NotAllowedError'){activeAudio=null;onError?.(err);return}activeAudio=null;speakDevice(text,onEnd,onError,t)});
+  audio.onerror=()=>{if(t!==speechTicket)return;activeAudio=null;speakDevice(deviceText||text,onEnd,onError,t)};
+  audio.play().catch(err=>{if(t!==speechTicket)return;if(err?.name==='NotAllowedError'){activeAudio=null;onError?.(err);return}activeAudio=null;speakDevice(deviceText||text,onEnd,onError,t)});
  };
  if(recorded)go();else recordedReady.then(go);
  return true;

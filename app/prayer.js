@@ -90,14 +90,14 @@ function bookmark(root,id,title,href){
  function update(){const saved=isSaved(id);b.textContent=saved?'Salvo nos favoritos':'Salvar nos favoritos';b.setAttribute('aria-pressed',String(saved));}
  b.addEventListener('click',()=>{toggleSaved(id,title,href);update()});update();
 }
-function voice(root,content){
+function voice(root,content,deviceText){
  const b=root.querySelector('[data-voice]'),msg=root.querySelector('[data-voice-msg]');if(!b)return;
  let running=false;
  function reset(){running=false;b.textContent='Ouvir oração';b.setAttribute('aria-pressed','false');}
  b.onclick=()=>{
   if(running){stopSpeech();reset();return;}
   running=true;b.textContent='Parar narração';b.setAttribute('aria-pressed','true');
-  speak(content,reset,()=>{reset();if(msg)msg.textContent='A narração não está disponível neste navegador.';});
+  speak(content,reset,()=>{reset();if(msg)msg.textContent='A narração não está disponível neste navegador.';},deviceText);
  };
 }
 const voiceButton='<button type="button" class="btn" data-voice aria-pressed="false">Ouvir oração</button>';
@@ -157,9 +157,9 @@ function rosaries(root,slug){
   onclick(side,'[data-next]',()=>move(pos+1));onclick(side,'[data-prev]',()=>move(pos-1));side.querySelectorAll('[data-restart]').forEach(b=>b.onclick=()=>{flow=false;move(0,true)});
   side.querySelector('[data-group]')?.addEventListener('change',e=>{location.hash='tercos/'+e.target.value});
   const f=side.querySelector('[data-flow]');if(f)f.onclick=()=>{flow=!flow;if(flow)narrate();else{stopSpeech()}f.setAttribute('aria-pressed',String(flow));f.textContent=flow?'Parar oração guiada':'Rezar ouvindo'};
-  if(seq[pos])voice(side,seq[pos].title+'. '+seq[pos].body);
+  if(seq[pos])voice(side,seq[pos].title+'. '+seq[pos].body,devText(seq[pos]));
  }
- function narrate(){if(!flow||pos>=total||!root.isConnected)return;const c=seq[pos];speak(c.title+'. '+c.body,()=>{if(flow&&root.isConnected){if(pos<total-1){move(pos+1);setTimeout(narrate,350)}else{flow=false;move(pos+1)}}},()=>{flow=false;const b=side.querySelector('[data-flow]');if(b){b.setAttribute('aria-pressed','false');b.textContent='Rezar ouvindo'}})}
+ function narrate(){if(!flow||pos>=total||!root.isConnected)return;const c=seq[pos];speak(c.title+'. '+c.body,()=>{if(flow&&root.isConnected){if(pos<total-1){move(pos+1);setTimeout(narrate,350)}else{flow=false;move(pos+1)}}},()=>{flow=false;const b=side.querySelector('[data-flow]');if(b){b.setAttribute('aria-pressed','false');b.textContent='Rezar ouvindo'}},devText(c))}
  function draw(animate){
   const text=side.querySelector('.ro-text');
   const swap=()=>{side.innerHTML=panel();bind();paintBeads();const t=side.querySelector('.ro-text');if(animate&&t)t.classList.add('swap-in');if(pos>=total){visual.classList.add('ro-done');svg.querySelectorAll('[data-node]').forEach((el,i)=>el.style.setProperty('--n',i))}else visual.classList.remove('ro-done')};
@@ -172,6 +172,8 @@ function rosaries(root,slug){
  document.addEventListener('keydown',onKey);
  draw(false);
 }
+/* No terço, a voz do aparelho lê só a oração, sem repetir o título; o anúncio do mistério mantém o nome. */
+function devText(c){return /^Contemple/.test(c.body)?undefined:c.body}
 function rosaryGeometry(){
  const cx=150,cy=128,R=104,points={},order=[];let beads='';
  const slots=54,gap=0.2,start=Math.PI/2+gap,span=Math.PI*2-gap*2;
