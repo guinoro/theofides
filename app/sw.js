@@ -1,4 +1,4 @@
-const cacheName='theofides-745b5777f510';
+const cacheName='theofides-2026-11-25-redesign';
 const assets=["./app.js", "./art/bible.webp", "./art/hero.webp", "./art/lilies.webp", "./art/rosary.webp", "./bible.js", "./daily.js", "./data/bible.json", "./data/daily-calendar.js", "./data/daily-license.txt", "./data/daily-saints.js", "./fonts/OFL-Baskervville.txt", "./fonts/OFL-DMSans.txt", "./fonts/baskervville-it.ttf", "./fonts/baskervville.ttf", "./fonts/dm.ttf", "./formation.js", "./icons/192.png", "./icons/512.png", "./icons/apple.png", "./icons/mark.svg", "./index.html", "./install.js", "./launch/paisagem.jpg", "./launch/retrato.jpg", "./manifest.webmanifest", "./media/ao-cair-da-tarde.jpg", "./media/ao-cair-da-tarde.mp3", "./media/media.css", "./media/oracao-da-manha.jpg", "./media/oracao-da-manha.mp4", "./media/oracao-da-manha.vtt", "./media/primeira-luz.jpg", "./media/primeira-luz.mp3", "./media/silencio-da-capela.jpg", "./media/silencio-da-capela.mp3", "./media.js", "./prayer.js", "./shared.js", "./style.css"];
 
 self.addEventListener('install',event=>event.waitUntil((async()=>{

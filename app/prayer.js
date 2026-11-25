@@ -1,4 +1,4 @@
-import {speak, stopSpeech, toggleSaved, isSaved, esc} from './shared.js';
+import {speak, stopSpeech, toggleSaved, isSaved, esc, haptic, markPrayed} from './shared.js';
 
 const ROSARY_URL='https://www.vatican.va/special/rosary/documents/misteri_po.html';
 const MERCY_URL='https://www.vaticannews.va/pt/oracoes/terco-da-divina-misericordia.html';
@@ -10,6 +10,7 @@ const P={
   gloria:['Glória ao Pai','Fundamentais','Glória ao Pai, ao Filho e ao Espírito Santo. Como era no princípio, agora e sempre. Amém.'],
   credo:['Creio em Deus Pai','Fundamentais','Creio em Deus Pai todo-poderoso, criador do céu e da terra. E em Jesus Cristo, seu único Filho, nosso Senhor, que foi concebido pelo poder do Espírito Santo, nasceu da Virgem Maria, padeceu sob Pôncio Pilatos, foi crucificado, morto e sepultado. Desceu à mansão dos mortos, ressuscitou ao terceiro dia, subiu aos céus, está sentado à direita de Deus Pai todo-poderoso, donde há de vir a julgar os vivos e os mortos.\n\nCreio no Espírito Santo, na santa Igreja Católica, na comunhão dos santos, na remissão dos pecados, na ressurreição da carne e na vida eterna. Amém.'],
   'salve-rainha':['Salve-Rainha','Marianas','Salve, Rainha, Mãe de misericórdia, vida, doçura e esperança nossa, salve! A vós bradamos, os degredados filhos de Eva. A vós suspiramos, gemendo e chorando neste vale de lágrimas.\n\nEia, pois, advogada nossa, esses vossos olhos misericordiosos a nós volvei. E, depois deste desterro, mostrai-nos Jesus, bendito fruto do vosso ventre. Ó clemente, ó piedosa, ó doce sempre Virgem Maria!\n\nRogai por nós, santa Mãe de Deus, para que sejamos dignos das promessas de Cristo. Amém.'],
+  angelus:['Ângelus','Marianas','O Anjo do Senhor anunciou a Maria.\nE ela concebeu do Espírito Santo.\nAve, Maria, cheia de graça…\n\nEis aqui a serva do Senhor.\nFaça-se em mim segundo a vossa palavra.\nAve, Maria, cheia de graça…\n\nE o Verbo se fez carne.\nE habitou entre nós.\nAve, Maria, cheia de graça…\n\nRogai por nós, santa Mãe de Deus.\nPara que sejamos dignos das promessas de Cristo.\n\nOremos. Infundi, Senhor, como vos pedimos, a vossa graça em nossas almas, para que nós, que pela anunciação do Anjo conhecemos a encarnação de Cristo, vosso Filho, por sua paixão e morte na cruz sejamos conduzidos à glória da ressurreição. Pelo mesmo Cristo, Senhor nosso. Amém.'],
   'santo-anjo':['Santo Anjo','Proteção','Santo Anjo do Senhor, meu zeloso guardador, se a ti me confiou a piedade divina, sempre me rege, me guarda, me governa e me ilumina. Amém.'],
   'sob-a-vossa-protecao':['Sob a vossa proteção','Marianas','À vossa proteção recorremos, Santa Mãe de Deus. Não desprezeis as nossas súplicas em nossas necessidades, mas livrai-nos sempre de todos os perigos, ó Virgem gloriosa e bendita. Amém.'],
   'vinde-espirito-santo':['Vinde, Espírito Santo','Espírito Santo','Vinde, Espírito Santo, enchei os corações dos vossos fiéis e acendei neles o fogo do vosso amor. Enviai o vosso Espírito e tudo será criado. E renovareis a face da terra.\n\nOremos. Ó Deus, que instruístes os corações dos vossos fiéis com a luz do Espírito Santo, fazei que apreciemos retamente todas as coisas segundo o mesmo Espírito e gozemos sempre da sua consolação. Por Cristo, nosso Senhor. Amém.'],
@@ -117,24 +118,73 @@ function rosaries(root,slug){
  const isMercy=slug==='misericordia',label=isMercy?'Divina Misericórdia':'Mistérios '+mysteryGroups[slug].name.toLowerCase();
  if(!isMercy)write('lastGroup',slug);
  const key='terco.'+slug,seq=isMercy?makeMercy():makeRosary(slug);
- let pos=clamp(read(key,0),seq.length);
- function show(){
-  const current=seq[pos],complete=pos===seq.length;
-  const selectGroup=isMercy?'':'<label class="dv-select">Mistérios <select class="field" data-group>'+Object.entries(mysteryGroups).map(([id,v])=>'<option value="'+id+'" '+(id===slug?'selected':'')+'>'+v.name+'</option>').join('')+'</select></label>';
-  const intro=back('#tercos','Todos os terços')+head('Terço guiado',label);
-  surround(root,intro+(complete?'<section class="dv-panel panel"><p class="eyebrow">Cinco dezenas rezadas</p><h2>Terço concluído</h2><p>Permaneça por um momento em ação de graças pela intenção que apresentou.</p><button class="btn btn-primary" data-restart>Rezar novamente</button></section>':
-   '<section class="panel dv-panel"><div class="dv-spread"><p class="eyebrow">'+esc(current.label)+'</p>'+selectGroup+'</div><div class="dv-progress" role="progressbar" aria-label="Progresso do terço" aria-valuenow="'+pos+'" aria-valuemin="0" aria-valuemax="'+seq.length+'"><i style="width:'+((pos+1)/seq.length*100)+'%"></i></div><article aria-live="polite"><h2>'+esc(current.title)+'</h2>'+
-    (current.bead?'<div class="dv-beads" aria-label="Conta '+current.bead+' de 10">'+Array.from({length:10},(_,i)=>'<i aria-hidden="true" class="'+(i+1<current.bead?'done':i+1===current.bead?'now':'')+'"></i>').join('')+'<span>'+current.bead+'/10</span></div>':'')+
-    '<div class="reader-text dv-text">'+paragraphs(current.body)+'</div></article><div class="row dv-actions"><button class="btn" data-prev '+(pos===0?'disabled':'')+'>Voltar</button><button class="btn btn-primary" data-next>'+(pos===seq.length-1?'Concluir terço':'Avançar')+'</button>'+voiceButton+'</div>'+voiceMsg+'</section>')+
-   (isMercy?'':'<details class="panel dv-panel"><summary>Os cinco mistérios</summary><ol>'+mysteryGroups[slug].items.map(([a,r])=>'<li>'+a+' <small class="muted">'+scriptureLink(r)+'</small></li>').join('')+'</ol></details>')+
-   (!complete&&pos>0?'<details class="dv-reset"><summary>Recomeçar este terço</summary><p>A contagem desta sequência voltará à primeira oração.</p><button class="btn" data-restart>Recomeçar do início</button></details>':'')+
-   citation(isMercy?'Como rezar · Vatican News':'Mistérios do Rosário · Santa Sé',isMercy?MERCY_URL:ROSARY_URL));
-  function move(to){pos=clamp(to,seq.length);write(key,pos);show();}
-  onclick(root,'[data-next]',()=>move(pos+1));onclick(root,'[data-prev]',()=>move(pos-1));onclick(root,'[data-restart]',()=>move(0));
-  root.querySelector('[data-group]')?.addEventListener('change',e=>{location.hash='tercos/'+e.target.value});
-  if(current)voice(root,current.title+'. '+current.body);
+ let pos=clamp(read(key,0),seq.length),flow=false;
+ const total=seq.length;
+ // Geometria do terço: laço de 5 dezenas + pingente (medalha, contas e crucifixo).
+ const geo=rosaryGeometry();
+ const nodeFor=p=>{
+  if(p>=total)return null;
+  if(isMercy){
+   if(p===0)return 'cross';if(p===1)return 'A';if(p===2)return 's0';if(p===3)return 's1';
+   if(p<59){const k=Math.floor((p-4)/11),r=(p-4)%11;return r===0?'L'+k:'d'+k+'-'+(r-1)}
+   return p===total-1?'cross':'medal';
+  }
+  if(p<=1)return 'cross';if(p===2)return 'A';if(p<=5)return 's'+(p-3);if(p===6)return 's2';
+  if(p<72){const k=Math.floor((p-7)/13),r=(p-7)%13;return r<=1?'L'+k:r<=11?'d'+k+'-'+(r-2):'d'+k+'-9'}
+  return p===72?'medal':'cross';
+ };
+ const order=geo.order;
+ function doneSet(){const s=new Set();for(let i=0;i<pos;i++){const n=nodeFor(i);if(n)s.add(n)}return s}
+ const intro=back('#tercos','Todos os terços')+head('Terço guiado',label);
+ const selectGroup=isMercy?'':'<label class="dv-select">Mistérios <select class="field" data-group>'+Object.entries(mysteryGroups).map(([id,v])=>'<option value="'+id+'" '+(id===slug?'selected':'')+'>'+v.name+'</option>').join('')+'</select></label>';
+ surround(root,intro+'<div class="ro-layout"><div class="ro-visual" data-tap role="button" tabindex="0" aria-label="Avançar para a próxima conta">'+geo.svg+'<div class="ro-count" data-count></div><p class="ro-hint">Toque no terço para avançar</p></div><div class="stack" data-side></div></div>'+
+  (isMercy?'':'<details class="panel dv-panel"><summary>Os cinco mistérios</summary><ol>'+mysteryGroups[slug].items.map(([a,r])=>'<li>'+a+' <small class="muted">'+scriptureLink(r)+'</small></li>').join('')+'</ol></details>')+
+  citation(isMercy?'Como rezar · Vatican News':'Mistérios do Rosário · Santa Sé',isMercy?MERCY_URL:ROSARY_URL));
+ const side=root.querySelector('[data-side]'),visual=root.querySelector('.ro-visual'),svg=visual.querySelector('svg'),glow=svg.querySelector('.ro-glow'),count=root.querySelector('[data-count]');
+ function paintBeads(){
+  const done=doneSet(),now=nodeFor(pos);
+  svg.querySelectorAll('[data-node]').forEach(el=>{const n=el.dataset.node;el.classList.toggle('done',done.has(n)&&n!==now);el.classList.toggle('now',n===now)});
+  const at=now&&geo.points[now];if(at){glow.setAttribute('cx',at[0]);glow.setAttribute('cy',at[1]);glow.style.display=''}else glow.style.display='none';
+  const c=seq[pos];count.innerHTML=pos>=total?'Concluído':c&&c.bead?c.bead+'<small>de 10</small>':(pos+1)+'<small>de '+total+'</small>';
  }
- show();
+ function panel(){
+  if(pos>=total)return '<section class="dv-panel panel"><p class="eyebrow">'+(isMercy?'Cinco dezenas rezadas':'Cinco mistérios contemplados')+'</p><h2>Terço concluído</h2><p>Permaneça por um momento em ação de graças pela intenção que apresentou.</p><div class="row dv-actions"><button class="btn btn-primary" data-restart>Rezar novamente</button><a class="btn" href="#caderno">Anotar no diário</a></div></section>';
+  const current=seq[pos];
+  return '<section class="panel dv-panel"><div class="dv-spread"><p class="eyebrow" data-label>'+esc(current.label)+'</p>'+selectGroup+'</div><div class="dv-progress" role="progressbar" aria-label="Progresso do terço" aria-valuenow="'+pos+'" aria-valuemin="0" aria-valuemax="'+total+'"><i style="width:'+((pos+1)/total*100)+'%"></i></div><article class="ro-text" aria-live="polite"><h2>'+esc(current.title)+'</h2><div class="reader-text dv-text">'+paragraphs(current.body)+'</div></article><div class="row dv-actions"><button class="btn" data-prev '+(pos===0?'disabled':'')+'>Voltar</button><button class="btn btn-primary" data-next>'+(pos===total-1?'Concluir terço':'Avançar')+'</button>'+voiceButton+'<button type="button" class="btn" data-flow aria-pressed="'+flow+'" title="Narra cada oração e avança sozinho">'+(flow?'Parar oração guiada':'Rezar ouvindo')+'</button></div>'+voiceMsg+'<p class="ro-keys"><kbd>→</kbd> ou <kbd>espaço</kbd> avança · <kbd>←</kbd> volta</p></section>'+
+   (pos>0?'<details class="dv-reset"><summary>Recomeçar este terço</summary><p>A contagem desta sequência voltará à primeira oração.</p><button class="btn" data-restart>Recomeçar do início</button></details>':'');
+ }
+ function bind(){
+  onclick(side,'[data-next]',()=>move(pos+1));onclick(side,'[data-prev]',()=>move(pos-1));side.querySelectorAll('[data-restart]').forEach(b=>b.onclick=()=>{flow=false;move(0,true)});
+  side.querySelector('[data-group]')?.addEventListener('change',e=>{location.hash='tercos/'+e.target.value});
+  const f=side.querySelector('[data-flow]');if(f)f.onclick=()=>{flow=!flow;if(flow)narrate();else{stopSpeech()}f.setAttribute('aria-pressed',String(flow));f.textContent=flow?'Parar oração guiada':'Rezar ouvindo'};
+  if(seq[pos])voice(side,seq[pos].title+'. '+seq[pos].body);
+ }
+ function narrate(){if(!flow||pos>=total||!root.isConnected)return;const c=seq[pos];speak(c.title+'. '+c.body,()=>{if(flow&&root.isConnected){if(pos<total-1){move(pos+1);setTimeout(narrate,350)}else{flow=false;move(pos+1)}}},()=>{flow=false;const b=side.querySelector('[data-flow]');if(b){b.setAttribute('aria-pressed','false');b.textContent='Rezar ouvindo'}})}
+ function draw(animate){
+  const text=side.querySelector('.ro-text');
+  const swap=()=>{side.innerHTML=panel();bind();paintBeads();const t=side.querySelector('.ro-text');if(animate&&t)t.classList.add('swap-in');if(pos>=total){visual.classList.add('ro-done');svg.querySelectorAll('[data-node]').forEach((el,i)=>el.style.setProperty('--n',i))}else visual.classList.remove('ro-done')};
+  if(animate&&text&&!matchMedia('(prefers-reduced-motion: reduce)').matches){text.classList.add('swap-out');setTimeout(swap,150)}else swap();
+ }
+ function move(to,force){const next=clamp(to,total);if(next===pos&&!force)return;if(!flow)stopSpeech();pos=next;write(key,pos);haptic(pos>=total?[20,60,20]:seq[pos]&&!seq[pos].bead?14:7);paintBeads();draw(true);if(pos>=total)markPrayed()}
+ visual.addEventListener('click',()=>{if(pos<total)move(pos+1)});
+ visual.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(pos<total)move(pos+1)}});
+ const onKey=e=>{if(!root.isConnected){document.removeEventListener('keydown',onKey);return}if(/input|textarea|select/i.test(e.target.tagName)||e.target.closest?.('dialog')||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'||(e.key===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();if(pos<total)move(pos+1)}else if(e.key==='ArrowLeft'){e.preventDefault();move(pos-1)}};
+ document.addEventListener('keydown',onKey);
+ draw(false);
+}
+function rosaryGeometry(){
+ const cx=150,cy=128,R=104,points={},order=[];let beads='';
+ const slots=54,gap=0.2,start=Math.PI/2+gap,span=Math.PI*2-gap*2;
+ const loop=[];for(let k=0;k<5;k++){loop.push('L'+k);for(let b=0;b<10;b++)loop.push('d'+k+'-'+b)}
+ // a primeira conta grande fica no pingente, junto à medalha
+ const ring=loop.filter(n=>n!=='L0');
+ ring.forEach((n,i)=>{const a=start+span*(i/(ring.length-1));points[n]=[+(cx+Math.cos(a)*R).toFixed(1),+(cy+Math.sin(a)*R).toFixed(1)]});
+ const my=cy+R+16;points.medal=[cx,my];points.L0=[cx,my+26];points.s2=[cx,my+46];points.s1=[cx,my+60];points.s0=[cx,my+74];points.A=[cx,my+96];points.cross=[cx,my+126];
+ let chain='<circle class="ro-chain" cx="'+cx+'" cy="'+cy+'" r="'+R+'"/><path class="ro-chain" d="M'+cx+' '+(my+8)+'V'+(my+112)+'"/>';
+ const glow='<circle class="ro-glow" r="12" cx="'+cx+'" cy="'+cy+'"/>';
+ [...ring,'L0','s2','s1','s0','A'].forEach(n=>{const [x,y]=points[n],big=n[0]==='L'||n==='A';order.push(n);beads+='<circle data-node="'+n+'" class="ro-bead'+(big?' big':'')+'" cx="'+x+'" cy="'+y+'" r="'+(big?6.6:4.4)+'"/>'});
+ beads+='<ellipse data-node="medal" class="ro-medal" cx="'+cx+'" cy="'+my+'" rx="9" ry="11"/><path data-node="cross" class="ro-cross" d="M'+cx+' '+(my+112)+'v32M'+(cx-10)+' '+(my+122)+'h20"/>';
+ return {points,order,svg:'<svg viewBox="0 0 300 '+(my+152)+'" aria-hidden="true">'+chain+glow+beads+'</svg>'};
 }
 function prayerBook(root,slug){
  if(Object.hasOwn(P,slug)){
