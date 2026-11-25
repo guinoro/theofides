@@ -47,15 +47,44 @@ export const haptic=(ms=8)=>{try{if(readStore('theofides.haptics',true))navigato
 export const dayStamp=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export function markPrayed(){const days=readStore('theofides.days',[]);const list=Array.isArray(days)?days:[];const today=dayStamp();if(!list.includes(today)){list.unshift(today);writeStore('theofides.days',list.slice(0,400))}}
 export function prayedDays(){const d=readStore('theofides.days',[]);return new Set(Array.isArray(d)?d:[])}
-let speechTicket=0, activeUtterance;
-export function stopSpeech(){speechTicket++;if('speechSynthesis'in window)window.speechSynthesis.cancel();activeUtterance=null}
-export function speak(text,onEnd,onError){
- stopSpeech();const t=speechTicket;
+let speechTicket=0, activeUtterance, activeAudio, player;
+/* Narração: primeiro a voz gravada (ElevenLabs, pt-BR); se não houver gravação para o texto, a melhor voz do aparelho. */
+export const textKey=s=>{let h=5381;s=String(s).replace(/\s+/g,' ').trim();for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};
+let recorded=null;const recordedReady=import('./audio/manifest.js').then(m=>{recorded=m.recorded;return recorded}).catch(()=>recorded={});
+export const recordedFiles=async()=>Object.values(await recordedReady).map(f=>'./audio/'+f);
+export const hasRecording=text=>Boolean(recorded&&recorded[textKey(text)]);
+const rate=()=>Math.max(0.65,Math.min(1.6,Number(readStore('theofides.voiceRate',1))||1));
+function setSession(text){try{if(!('mediaSession'in navigator))return;const title=String(text).split(/[.!?]/)[0].slice(0,60);navigator.mediaSession.metadata=new MediaMetadata({title,artist:'Theofides',album:'Sua capela diária',artwork:[{src:'./icons/512.png',sizes:'512x512',type:'image/png'}]});navigator.mediaSession.setActionHandler?.('pause',()=>stopSpeech())}catch{}}
+export function stopSpeech(){speechTicket++;if('speechSynthesis'in window)window.speechSynthesis.cancel();activeUtterance=null;if(activeAudio){activeAudio.onended=activeAudio.onerror=null;activeAudio.pause();activeAudio=null}}
+let voiceCache=null;
+function bestVoice(){
+ if(!('speechSynthesis'in window))return null;const all=window.speechSynthesis.getVoices();if(!all.length)return null;if(voiceCache&&all.includes(voiceCache))return voiceCache;
+ const score=v=>{const lang=v.lang.replace('_','-').toLowerCase(),n=v.name.toLowerCase();let s=0;if(lang==='pt-br')s+=100;else if(lang.startsWith('pt'))s+=40;else return -1;
+  if(/natural|neural|online|premium|enhanced|aprimorad/.test(n))s+=30;if(/google/.test(n))s+=22;if(/luciana|francisca|thalita|antonio|antônio|felipe|fernanda|maria|daniel/.test(n))s+=12;if(/compact|eloquence|espeak/.test(n))s-=40;if(v.localService)s+=4;return s};
+ voiceCache=all.map(v=>[score(v),v]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0])[0]?.[1]||null;return voiceCache;
+}
+if('speechSynthesis'in window)window.speechSynthesis.addEventListener?.('voiceschanged',()=>{voiceCache=null});
+function speakDevice(text,onEnd,onError,t){
  if(!('speechSynthesis'in window)||!('SpeechSynthesisUtterance'in window)){const msg='A narração está indisponível neste navegador.';toast(msg);onError?.(msg);return false}
  const words=String(text).trim().split(/\s+/),chunks=[];let part='';
  for(const word of words){if(part.length+word.length>170){chunks.push(part);part=''}part+=(part?' ':'')+word;if(part.length>70&&/[.!?;:]$/.test(word)){chunks.push(part);part=''}}
  if(part)chunks.push(part);let pos=0;
  function next(){if(t!==speechTicket)return;if(pos>=chunks.length){activeUtterance=null;onEnd?.();return}const u=new SpeechSynthesisUtterance(chunks[pos++]);activeUtterance=u;u.lang='pt-BR';
- const voices=window.speechSynthesis.getVoices();const voice=voices.find(x=>x.lang.replace('_','-').toLowerCase()==='pt-br')||voices.find(x=>/^pt/i.test(x.lang));if(voice)u.voice=voice;
- u.rate=Math.max(0.65,Math.min(1.6,Number(readStore('theofides.voiceRate',1))||1));u.onend=next;u.onerror=e=>{if(t!==speechTicket)return;activeUtterance=null;const msg='A voz do aparelho não conseguiu iniciar a leitura.';toast(msg);onError?.(e)};window.speechSynthesis.speak(u)}next();return true;
+  const voice=bestVoice();if(voice)u.voice=voice;u.rate=rate()*.95;u.pitch=.98;u.onend=next;u.onerror=e=>{if(t!==speechTicket)return;activeUtterance=null;toast('A voz do aparelho não conseguiu iniciar a leitura.');onError?.(e)};window.speechSynthesis.speak(u)}
+ next();return true;
+}
+export function speak(text,onEnd,onError){
+ stopSpeech();const t=speechTicket;setSession(text);
+ const useRecorded=readStore('theofides.voiceMode','gravada')!=='aparelho';
+ const go=()=>{
+  if(t!==speechTicket)return;
+  const file=useRecorded&&recorded&&recorded[textKey(text)];
+  if(!file)return speakDevice(text,onEnd,onError,t);
+  const audio=player||(player=new Audio());audio.preload='auto';audio.src='./audio/'+file;activeAudio=audio;audio.preservesPitch=true;audio.playbackRate=rate();
+  audio.onended=()=>{if(t!==speechTicket)return;activeAudio=null;onEnd?.()};
+  audio.onerror=()=>{if(t!==speechTicket)return;activeAudio=null;speakDevice(text,onEnd,onError,t)};
+  audio.play().catch(err=>{if(t!==speechTicket)return;if(err?.name==='NotAllowedError'){activeAudio=null;onError?.(err);return}activeAudio=null;speakDevice(text,onEnd,onError,t)});
+ };
+ if(recorded)go();else recordedReady.then(go);
+ return true;
 }

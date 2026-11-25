@@ -15,7 +15,7 @@ Extraia todo o ZIP. No Windows com Python 3 instalado, abra ABRIR-NO-WINDOWS.bat
 A abertura direta de app/index.html a partir do gerenciador de arquivos pode bloquear módulos e recursos. Use o inicializador ou o endereço HTTPS.
 
 O que funciona sem internet
-A Bíblia tem os 73 livros e os 150 salmos. O calendário de leituras de 2026 e 2027, as orações, as novenas e as mídias originais acompanham os arquivos. A narração usa a voz do aparelho. Para ouvi-la offline, teste uma voz em português instalada localmente. YouTube, páginas de fontes e consultas litúrgicas de outros anos dependem de conexão.
+A Bíblia tem os 73 livros e os 150 salmos. O calendário de leituras de 2026 e 2027, as orações, as novenas e as mídias originais acompanham os arquivos. Orações, terços, novenas, Lectio Divina e exame de consciência têm narração gravada em português do Brasil (pasta app/audio). Para ouvi-las offline, use “Baixar orações para ouvir offline” em Preferências. Bíblia, liturgia e santos usam a melhor voz em português instalada no aparelho. YouTube, páginas de fontes e consultas litúrgicas de outros anos dependem de conexão.
 
 Dados pessoais
 Favoritos, diário e progresso são guardados no navegador, por endereço. Eles não acompanham a mudança de hospedagem ou de aparelho. O ZIP preserva o aplicativo e os conteúdos distribuídos. Limpar os dados do navegador pode remover anotações e o conteúdo baixado. Um novo aparelho pode reinstalar pelo endereço HTTPS enquanto sua hospedagem existir.
