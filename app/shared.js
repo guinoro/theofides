@@ -24,6 +24,8 @@ const paths = {
   pen:'<path d="m4 15 11-11a3 3 0 0 1 4 4L8 19l-5 2zM13 6l4 4"/>',trash:'<path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 9v8m4-8v8"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.2"/>',external:'<path d="M14 3h7v7m0-7L10 14m0-9H4v15h15v-6"/>',
   home:'<path d="m2 11 10-9 10 9M5 9v12h14V9"/>',grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  moon:'<path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/>',auto:'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/>',
+  type:'<path d="M4 7V5h11v2M9.5 5v14M7 19h5M14 12v-1.5h7V12M17.5 10.5V19M16 19h3"/>',bell:'<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',
   repeat:'<path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/>',heart:'<path d="M20.5 4.8a5.4 5.4 0 0 0-8.5 1 5.4 5.4 0 0 0-8.5-1c-3.8 4 0 8.5 8.5 15.5 8.5-7 12.3-11.5 8.5-15.5z"/>'
 };
 const aliases={'book-open':'book','book-marked':'bible','book-heart':'bible','calendar-days':'calendar','circle-play':'play','circle-pause':'pause','circle-stop':'stop','volume-2':'volume','chevron-left':'left','chevron-right':'chevron','chevron-down':'down','arrow-left':'left','arrow-right':'chevron','arrow-up-right':'external','external-link':'external','bookmark-plus':'bookmark','bookmark-check':'bookmark','notebook-pen':'journal','notebook':'journal','hand-heart':'hands','hand':'hands','flame':'candle','church':'cross','user-round':'saint','x':'close','rotate-ccw':'repeat','rotate-cw':'repeat','refresh-cw':'repeat','list-music':'music','music-2':'music','film':'video','headset':'headphones','sparkles':'sparkle','circle-check':'check','check-circle':'check','menu':'grid','circle-help':'info'};
@@ -39,7 +41,12 @@ export function toggleSaved(id,title,href){
  toast(present?'Removido dos salvos.':'Guardado em Salvos.');return !present;
 }
 let toastTimer;
-export function toast(msg){const box=document.getElementById('toast');if(!box)return;box.textContent=msg;box.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.hidden=true,3000)}
+export function toast(msg){const box=document.getElementById('toast');if(!box)return;box.textContent=msg;box.hidden=false;clearTimeout(toastTimer);requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('show')));toastTimer=setTimeout(()=>{box.classList.remove('show');toastTimer=setTimeout(()=>box.hidden=true,450)},3200)}
+export const haptic=(ms=8)=>{try{if(readStore('theofides.haptics',true))navigator.vibrate?.(ms)}catch{}};
+/* Registro leve de presença: dias em que a pessoa rezou ou leu algo. */
+export const dayStamp=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+export function markPrayed(){const days=readStore('theofides.days',[]);const list=Array.isArray(days)?days:[];const today=dayStamp();if(!list.includes(today)){list.unshift(today);writeStore('theofides.days',list.slice(0,400))}}
+export function prayedDays(){const d=readStore('theofides.days',[]);return new Set(Array.isArray(d)?d:[])}
 let speechTicket=0, activeUtterance;
 export function stopSpeech(){speechTicket++;if('speechSynthesis'in window)window.speechSynthesis.cancel();activeUtterance=null}
 export function speak(text,onEnd,onError){

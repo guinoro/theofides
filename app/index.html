@@ -2,41 +2,92 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fbf9f3"><meta name="description" content="Sua capela diária. Acompanhe a liturgia católica, escute a Bíblia e reze o terço em português.">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Theofides">
+<meta name="theme-color" content="#faf7ef" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0e1714" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Sua capela diária. Acompanhe a liturgia católica, escute a Bíblia e reze o terço em português, mesmo sem internet.">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Theofides"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="Theofides · Sua capela diária"><meta property="og:description" content="Liturgia diária, Bíblia narrada, terços, novenas e orações em português. Funciona offline."><meta property="og:type" content="website"><meta property="og:image" content="./launch/paisagem.jpg">
 <link rel="apple-touch-startup-image" href="./launch/retrato.jpg" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)">
 <link rel="apple-touch-startup-image" href="./launch/paisagem.jpg" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:landscape)">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icons/mark.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icons/apple.png">
 <link rel="preload" as="font" type="font/ttf" href="./fonts/baskervville.ttf" crossorigin><link rel="stylesheet" href="./style.css">
+<script>
+/* Tema antes da pintura: evita o clarão branco à noite. */
+(function(){try{var t=JSON.parse(localStorage.getItem('theofides.theme'))||'auto';var s=JSON.parse(localStorage.getItem('theofides.readScale'))||1;var d=document.documentElement;if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'noite':'dia';d.dataset.theme=t;d.style.setProperty('--read-scale',String(Math.min(1.4,Math.max(.85,Number(s)||1))))}catch(e){document.documentElement.dataset.theme='dia'}})();
+</script>
 <title>Theofides · Sua capela diária</title></head>
 <body>
-<div id="launch-screen" hidden><div class="launch-fallback">Theofides</div><picture><source media="(orientation:portrait)" srcset="./launch/retrato.jpg"><img src="./launch/paisagem.jpg" alt="" fetchpriority="high"></picture><a id="enter-chapel" href="#hoje" hidden>Entrar na capela</a></div>
+<div id="launch-screen" hidden>
+ <div class="door door-l" aria-hidden="true"><div class="door-art"></div></div>
+ <div class="door door-r" aria-hidden="true"><div class="door-art"></div></div>
+ <div class="launch-stage">
+  <canvas class="launch-dust" aria-hidden="true"></canvas>
+  <div class="launch-glow" aria-hidden="true"></div>
+  <svg class="launch-mark" viewBox="0 0 240 290" aria-hidden="true">
+   <path class="lm-arch" pathLength="1" d="M28 288V120A92 92 0 0 1 212 120V288"/>
+   <path class="lm-arch lm-arch-in" pathLength="1" d="M36 288V121A84 84 0 0 1 204 121V288"/>
+   <g class="lm-rays" transform="translate(120 150)"></g>
+   <circle class="lm-ring" pathLength="1" cx="120" cy="150" r="27"/>
+   <circle class="lm-ring lm-ring-in" pathLength="1" cx="120" cy="150" r="21.5"/>
+   <path class="lm-cross" pathLength="1" d="M120 133v34M108.5 145h23"/>
+  </svg>
+  <p class="launch-word" aria-label="Theofides"></p>
+  <p class="launch-tag">Sua capela diária</p>
+  <p class="launch-date"></p>
+ </div>
+ <a id="enter-chapel" href="#hoje" hidden>Entrar na capela</a>
+ <p class="launch-skip" aria-hidden="true">Toque para entrar</p>
+</div>
 <script>
 (function(){
- const screen=document.getElementById('launch-screen');
- const preview=location.hash==='#abertura';
- let first=true;
- try{first=!sessionStorage.getItem('theofides.opened');sessionStorage.setItem('theofides.opened','1')}catch{}
- if(preview||first||matchMedia('(display-mode:standalone)').matches||navigator.standalone){
-  screen.hidden=false;screen.setAttribute('aria-hidden',String(!preview));
-  if(preview)document.getElementById('enter-chapel').hidden=false;
-  else if(!matchMedia('(prefers-reduced-motion:reduce)').matches)setTimeout(()=>{if(location.hash!=='#abertura')screen.hidden=true},2500);
-  else screen.hidden=true;
+ var screen=document.getElementById('launch-screen');
+ var preview=location.hash==='#abertura';
+ var first=true;
+ try{first=!sessionStorage.getItem('theofides.opened');sessionStorage.setItem('theofides.opened','1')}catch(e){}
+ var api={ready:function(){},exit:function(){},active:false};window.theofidesSplash=api;
+ if(!(preview||first))return;
+ var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ /* Monta o raio de luz do ostensório: 32 traços alternando longo e curto. */
+ var rays=screen.querySelector('.lm-rays'),svg='';
+ for(var i=0;i<32;i++){var a=i/32*Math.PI*2,long=i%2===0,r1=31,r2=long?62:47;svg+='<line pathLength="1" style="--i:'+i+'" x1="'+(Math.cos(a)*r1).toFixed(2)+'" y1="'+(Math.sin(a)*r1).toFixed(2)+'" x2="'+(Math.cos(a)*r2).toFixed(2)+'" y2="'+(Math.sin(a)*r2).toFixed(2)+'"/>'}
+ rays.innerHTML=svg;
+ var word=screen.querySelector('.launch-word');word.innerHTML='Theofides'.split('').map(function(c,i){return '<span aria-hidden="true"><i style="--i:'+i+'">'+c+'</i></span>'}).join('');
+ var now=new Date(),h=now.getHours();
+ screen.querySelector('.launch-date').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+' · '+new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'}).format(now);
+ screen.hidden=false;api.active=true;document.documentElement.classList.add('splash-on');
+ if(preview){screen.querySelector('#enter-chapel').hidden=false;screen.classList.add('is-preview')}
+ requestAnimationFrame(function(){screen.classList.add('play')});
+ /* Poeira dourada: poucas partículas, para quando a tela sai. */
+ var canvas=screen.querySelector('.launch-dust'),ctx=canvas.getContext&&canvas.getContext('2d'),dots=[],raf=0,W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,1.75);
+ function size(){W=canvas.clientWidth;H=canvas.clientHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx&&ctx.setTransform(dpr,0,0,dpr,0,0)}
+ if(ctx&&!reduce){size();for(var k=0;k<42;k++)dots.push({x:Math.random()*W,y:Math.random()*H,r:.4+Math.random()*1.4,v:.12+Math.random()*.35,p:Math.random()*6.28});
+  (function tick(){ctx.clearRect(0,0,W,H);for(var j=0;j<dots.length;j++){var d=dots[j];d.y-=d.v;d.x+=Math.sin(d.p+d.y/60)*.15;d.p+=.02;if(d.y<-4){d.y=H+4;d.x=Math.random()*W}ctx.globalAlpha=.25+Math.sin(d.p)*.2+.2;ctx.fillStyle='#e3c584';ctx.beginPath();ctx.arc(d.x,d.y,d.r,0,6.283);ctx.fill()}raf=requestAnimationFrame(tick)})();
+  addEventListener('resize',size)}
+ var started=performance.now(),minTime=reduce?500:3100,isReady=false,leaving=false;
+ function exit(){
+  if(leaving||!api.active)return;leaving=true;api.active=false;
+  screen.classList.add('leave');document.documentElement.classList.add('splash-leaving');
+  setTimeout(function(){screen.hidden=true;screen.classList.remove('play','leave');cancelAnimationFrame(raf);document.documentElement.classList.remove('splash-on','splash-leaving')},reduce?260:1250);
  }
+ function maybe(){if(preview&&location.hash==='#abertura')return;if(isReady)setTimeout(exit,Math.max(0,minTime-(performance.now()-started)))}
+ api.ready=function(){isReady=true;maybe()};api.exit=exit;
+ screen.addEventListener('click',function(e){if(e.target.closest('#enter-chapel'))return;if(!preview)exit()});
+ addEventListener('keydown',function(e){if(api.active&&!preview&&(e.key==='Escape'||e.key==='Enter'||e.key===' '))exit()});
+ addEventListener('hashchange',function(){if(api.active&&location.hash!=='#abertura')exit()});
+ setTimeout(function(){if(!preview)exit()},6000);
 })();
 </script>
 <a href="#main" class="skip">Ir ao conteúdo</a>
 <header class="masthead"><div class="mast-inner">
 <a class="brand" href="#hoje" aria-label="Theofides, início"><img src="./icons/mark.svg" width="43" height="49" alt=""><span>Theofides</span></a>
 <nav class="nav-main" aria-label="Navegação principal"></nav>
-<div class="mast-actions"><button id="search-open" class="icon-button" aria-label="Buscar no Theofides" title="Buscar"></button><button id="profile" aria-label="Preferências pessoais" title="Preferências pessoais">✦</button></div>
+<div class="mast-actions"><button id="search-open" class="search-trigger" aria-label="Buscar no Theofides" aria-keyshortcuts="Control+K Meta+K" title="Buscar (Ctrl K)"></button><button id="theme-toggle" class="icon-button" type="button"></button><button id="profile" aria-label="Preferências pessoais" title="Preferências pessoais">✦</button></div>
 </div></header>
 <main id="main" class="wrap" tabindex="-1"></main>
-<footer class="footer wrap"><a class="footer-brand" href="#hoje">Theofides</a><div><a href="#ajustes">Instalar e usar offline</a><a href="#sobre">Sobre e fontes</a></div></footer>
+<footer class="footer wrap"><a class="footer-brand" href="#hoje">Theofides</a><div><a href="#ajustes">Preferências e uso offline</a><a href="#sobre">Sobre e fontes</a></div></footer>
 <nav id="mobile-nav" aria-label="Navegação no celular"></nav>
 <div id="toast" class="toast" role="status" hidden></div>
-<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Buscar na capela</h2><button id="search-close" class="icon-button" aria-label="Fechar busca"></button></div><label class="search-box"><span id="search-glyph"></span><input id="search-input" placeholder="Oração, livro, santo ou devoção…" type="search" autocomplete="off" aria-label="Termo de busca"></label><div id="search-results"></div></dialog>
+<dialog id="search-dialog" aria-labelledby="search-title"><div class="dialog-head"><h2 id="search-title">Buscar na capela</h2><button id="search-close" class="icon-button" aria-label="Fechar busca"></button></div><label class="search-box"><span id="search-glyph"></span><input id="search-input" placeholder="Oração, livro, santo ou devoção…" type="search" autocomplete="off" aria-label="Termo de busca" aria-controls="search-results"></label><div id="search-results" role="listbox" aria-label="Resultados"></div><p class="search-hint"><kbd>↑</kbd><kbd>↓</kbd> escolher <kbd>Enter</kbd> abrir <kbd>Esc</kbd> fechar</p></dialog>
 <noscript>Ative o JavaScript para abrir a capela e acessar a biblioteca de orações.</noscript>
 <script type="module" src="./app.js"></script>
 </body></html>

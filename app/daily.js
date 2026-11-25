@@ -51,7 +51,7 @@ export function getDaySummary(date = new Date()) {
     saint: saints[key.slice(5)] || 'Santos do dia', celebration: day?.[0] || 'Liturgia do dia',
     gospel: day?.[4].find(reading => reading[0] === 'Evangelho')?.[1] || '',
     verse:day?.[5]?.[0] || '', verseRef:day?.[5]?.[1] || '',
-    season: day?.[2] || '', color:colorNames[day?.[1]] || ''
+    season: day?.[2] || '', color:colorNames[day?.[1]] || '', colorKey:day?.[1] || ''
   };
 }
 
