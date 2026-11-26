@@ -25,6 +25,7 @@ async function find(name) {
     const names = plain(r.title + ' ' + (r.redirecttitle || ''));
     return !words.length || words.filter(w => names.includes(w)).length >= Math.min(2, words.length);
   }).map(r => r.title);
+  if (globalThis.__debug) globalThis.__debug.push({ results: (found.query?.search || []).map(r => [r.title, r.redirecttitle || '']), titles });
   if (!titles.length) return null;
   // 2) imagem e descrição dessas páginas, na ordem da busca
   const data = await wiki({ action: 'query', titles: titles.join('|'), prop: 'pageimages|description', piprop: 'thumbnail|name', pithumbsize: '900' });
@@ -33,6 +34,7 @@ async function find(name) {
     const p = byTitle.get(t);
     if (!p?.thumbnail?.source || !p.pageimage || /\.svg$/i.test(p.pageimage)) continue;
     const title = plain(p.title), desc = plain(p.description);
+    if (globalThis.__debug) globalThis.__debug.push([p.title, p.description, !!p.thumbnail]);
     if (!RELIGIOUS.test(title + ' ' + (desc || plain(name)))) continue;
     if (PLACE.test(title) || PLACE.test(desc)) continue;
     return {
@@ -47,8 +49,10 @@ async function find(name) {
 module.exports = async function handler(req, res) {
   const name = String(req.query?.nome || '').slice(0, 120).trim();
   let image = null, ok = true;
-  if (name) { try { image = await find(name); } catch { ok = false; } }
+  if (req.query?.debug) globalThis.__debug = [];
+  if (name) { try { image = await find(name); } catch (e) { ok = false; if (globalThis.__debug) globalThis.__debug.push(String(e)); } }
+  const debug = globalThis.__debug; globalThis.__debug = null;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', ok ? 'public, s-maxage=2592000, stale-while-revalidate=604800' : 'public, s-maxage=600');
-  res.status(200).send(JSON.stringify({ nome: name, image }));
+  res.setHeader('Cache-Control', debug ? 'no-store' : ok ? 'public, s-maxage=2592000, stale-while-revalidate=604800' : 'public, s-maxage=600');
+  res.status(200).send(JSON.stringify(debug ? { nome: name, image, debug } : { nome: name, image }));
 };
