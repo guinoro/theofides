@@ -1,4 +1,7 @@
 import {speak, stopSpeech, toggleSaved, isSaved, esc, haptic, markPrayed, icon} from './shared.js';
+import {sacred} from './art/sacred.js';
+/* Obra de arte real (Wikimedia Commons) com crédito; some se não carregar. */
+function art(key,cls=''){const a=sacred[key];if(!a)return '';return '<figure class="art-figure '+cls+'"><img src="'+a.src+'" alt="'+esc(a.title+', '+a.artist)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.f){this.closest(\'figure\').remove()}else{this.dataset.f=1;this.src=\''+a.orig+'\'}"><figcaption>'+esc(a.title)+' · '+esc(a.artist)+' · <a href="'+a.page+'" target="_blank" rel="noopener">'+esc(a.license)+', Wikimedia Commons</a></figcaption></figure>'}
 
 const ROSARY_URL='https://www.vatican.va/special/rosary/documents/misteri_po.html';
 const MERCY_URL='https://www.vaticannews.va/pt/oracoes/terco-da-divina-misericordia.html';
@@ -104,15 +107,16 @@ const voiceButton='<button type="button" class="btn" data-voice aria-pressed="fa
 const voiceMsg='<small class="muted" role="status" data-voice-msg></small>';
 const markButton='<button type="button" class="btn" data-mark>Salvar nos favoritos</button>';
 function head(over,title,desc=''){return '<header class="dv-head"><h1 class="section-title">'+esc(title)+'</h1><p class="meta-line">'+esc(over)+'</p>'+(desc?'<p class="muted">'+esc(desc)+'</p>':'')+'</header>';}
-function linkCard(href,title,detail,over){
- return '<a class="dv-card panel" href="'+href+'"><span class="eyebrow">'+esc(over)+'</span><h2>'+esc(title)+'</h2><p>'+esc(detail)+'</p></a>';
+function linkCard(href,title,detail,over,thumb){
+ const a=thumb&&sacred[thumb];
+ return '<a class="dv-card panel'+(a?' has-thumb':'')+'" href="'+href+'">'+(a?'<img class="dv-thumb" src="'+a.src+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span class="eyebrow">'+esc(over)+'</span><h2>'+esc(title)+'</h2><p>'+esc(detail)+'</p></a>';
 }
 function back(href,label){return '<a class="dv-back" href="'+href+'">'+icon('left',14)+' '+esc(label)+'</a>';}
 function rosaries(root,slug){
  if(slug==='rosario')slug=read('lastGroup',dayGroup());
  if(!Object.hasOwn(mysteryGroups,slug)&&slug!=='misericordia'){
   const today=dayGroup();
-  surround(root,head('Vida de oração','Terços','Reze no seu ritmo. A última conta fica guardada neste aparelho.')+'<div class="dv-grid">'+linkCard('#tercos/'+today,'Terço de Nossa Senhora','Cinco mistérios para contemplar a vida de Jesus com Maria.','Hoje · Mistérios '+mysteryGroups[today].name.toLowerCase())+linkCard('#tercos/misericordia','Terço da Divina Misericórdia','Ofereça as cinco dezenas em oração pelo mundo inteiro.','Divina Misericórdia')+'</div>'+
+  surround(root,head('Vida de oração','Terços','Reze no seu ritmo. A última conta fica guardada neste aparelho.')+'<div class="dv-grid">'+linkCard('#tercos/'+today,'Terço de Nossa Senhora','Cinco mistérios para contemplar a vida de Jesus com Maria.','Hoje · Mistérios '+mysteryGroups[today].name.toLowerCase(),today+'-1')+linkCard('#tercos/misericordia','Terço da Divina Misericórdia','Ofereça as cinco dezenas em oração pelo mundo inteiro.','Divina Misericórdia')+'</div>'+
    '<section class="panel dv-panel"><h2>Escolher os mistérios</h2><div class="dv-links">'+Object.entries(mysteryGroups).map(([k,v])=>'<a href="#tercos/'+k+'"><strong>'+v.name+'</strong><span>'+v.days+'</span></a>').join('')+'</div></section>'+citation('Como rezar o Rosário · Santa Sé',ROSARY_URL));return;
  }
  const isMercy=slug==='misericordia',label=isMercy?'Divina Misericórdia':'Mistérios '+mysteryGroups[slug].name.toLowerCase();
@@ -150,7 +154,7 @@ function rosaries(root,slug){
  function panel(){
   if(pos>=total)return '<section class="dv-panel panel"><h2>Terço concluído</h2><p class="meta-line">'+(isMercy?'Cinco dezenas rezadas':'Cinco mistérios contemplados')+'</p><p>Permaneça por um momento em ação de graças pela intenção que apresentou.</p><div class="row dv-actions"><button class="btn btn-primary" data-restart>Rezar novamente</button><a class="btn" href="#caderno">Anotar no diário</a></div></section>';
   const current=seq[pos];
-  return '<section class="panel dv-panel"><div class="dv-spread"><p class="eyebrow" data-label>'+esc(current.label)+'</p>'+selectGroup+'</div><div class="dv-progress" role="progressbar" aria-label="Progresso do terço" aria-valuenow="'+pos+'" aria-valuemin="0" aria-valuemax="'+total+'"><i style="width:'+((pos+1)/total*100)+'%"></i></div><article class="ro-text" aria-live="polite"><h2>'+esc(current.title)+'</h2><div class="reader-text dv-text">'+paragraphs(current.body)+'</div></article><div class="row dv-actions"><button class="btn" data-prev '+(pos===0?'disabled':'')+'>Voltar</button><button class="btn btn-primary" data-next>'+(pos===total-1?'Concluir terço':'Avançar')+'</button>'+voiceButton+'<button type="button" class="btn" data-flow aria-pressed="'+flow+'" title="Narra cada oração e avança sozinho">'+(flow?'Parar oração guiada':'Rezar ouvindo')+'</button></div>'+voiceMsg+'<p class="ro-keys"><kbd>→</kbd> ou <kbd>espaço</kbd> avança · <kbd>←</kbd> volta</p></section>'+
+  return '<section class="panel dv-panel"><div class="dv-spread"><p class="eyebrow" data-label>'+esc(current.label)+'</p>'+selectGroup+'</div><div class="dv-progress" role="progressbar" aria-label="Progresso do terço" aria-valuenow="'+pos+'" aria-valuemin="0" aria-valuemax="'+total+'"><i style="width:'+((pos+1)/total*100)+'%"></i></div><article class="ro-text" aria-live="polite">'+(!isMercy&&/^Contemple/.test(current.body)?art(slug+'-'+(Math.floor((pos-7)/13)+1),'ro-art'):'')+'<h2>'+esc(current.title)+'</h2><div class="reader-text dv-text">'+paragraphs(current.body)+'</div></article><div class="row dv-actions"><button class="btn" data-prev '+(pos===0?'disabled':'')+'>Voltar</button><button class="btn btn-primary" data-next>'+(pos===total-1?'Concluir terço':'Avançar')+'</button>'+voiceButton+'<button type="button" class="btn" data-flow aria-pressed="'+flow+'" title="Narra cada oração e avança sozinho">'+(flow?'Parar oração guiada':'Rezar ouvindo')+'</button></div>'+voiceMsg+'<p class="ro-keys"><kbd>→</kbd> ou <kbd>espaço</kbd> avança · <kbd>←</kbd> volta</p></section>'+
    (pos>0?'<details class="dv-reset"><summary>Recomeçar este terço</summary><p>A contagem desta sequência voltará à primeira oração.</p><button class="btn" data-restart>Recomeçar do início</button></details>':'');
  }
  function bind(){
@@ -255,13 +259,13 @@ function novelProgress(id){
 function novenaBook(root,slug){
  const id=slug.split('/')[0];
  if(!Object.hasOwn(novenas,id)){
-  surround(root,head('Devoções','Novenas','Escolha uma intenção e reserve um momento de oração por nove dias.')+'<div class="dv-grid">'+Object.entries(novenas).map(([key,n])=>{const count=novelProgress(key).length;return linkCard('#novenas/'+key,n.title,n.desc,count===9?'Novena concluída':count?count+' de 9 dias rezados':'Roteiro de 9 dias')}).join('')+'</div>');return;
+  surround(root,head('Devoções','Novenas','Escolha uma intenção e reserve um momento de oração por nove dias.')+'<div class="dv-grid">'+Object.entries(novenas).map(([key,n])=>{const count=novelProgress(key).length;return linkCard('#novenas/'+key,n.title,n.desc,count===9?'Novena concluída':count?count+' de 9 dias rezados':'Roteiro de 9 dias','novena-'+key)}).join('')+'</div>');return;
  }
  const n=novenas[id],done=novelProgress(id);const next=n.days.findIndex((_,i)=>!done.includes(i));
  let d=next===-1?8:next;const matched=slug.match(/\/([1-9])$/);if(matched)d=Number(matched[1])-1;
  function show(){
   const [title,ref,reflection,petition,action]=n.days[d],marked=done.includes(d);
-  surround(root,back('#novenas','Todas as novenas')+head('Novena · Roteiro autoral',n.title)+
+  surround(root,back('#novenas','Todas as novenas')+head('Novena · Roteiro autoral',n.title)+art('novena-'+id,'tall')+
    '<section class="panel dv-panel"><div class="dv-spread"><h2>Os nove dias</h2><span class="muted">'+done.length+' de 9 rezados</span></div><nav class="dv-days" aria-label="Dias da novena">'+n.days.map((day,i)=>'<button type="button" data-day="'+i+'" class="'+(done.includes(i)?'completed ':'')+(i===d?'active':'')+'" aria-label="Dia '+(i+1)+', '+esc(day[0])+(done.includes(i)?', rezado':'')+'" '+(i===d?'aria-current="step"':'')+'>'+(i+1)+'</button>').join('')+'</nav>'+
    (done.length===9?'<p role="status" class="dv-notice">Novena concluída. Seus nove dias estão registrados.</p>':'')+'</section>'+
    '<section class="panel dv-panel"><p class="eyebrow">Dia '+(d+1)+' · '+scriptureLink(ref)+'</p><h2>'+esc(title)+'</h2><div class="reader-text dv-text"><p>'+esc(reflection)+'</p><p>Apresente a Deus a intenção desta novena.</p><p>'+esc(petition)+' '+esc(n.invocation)+'</p></div><p class="dv-call"><strong>Para viver hoje</strong> '+esc(action)+'</p><div class="row dv-actions">'+(marked?'<button class="btn" data-unmark>Desmarcar este dia</button>':'<button class="btn btn-primary" data-markday>Marcar dia como rezado</button>')+(d<8?'<button class="btn" data-nextday>Próximo dia</button>':'')+voiceButton+markButton+'</div>'+voiceMsg+'</section>');
@@ -284,12 +288,12 @@ const lectios={
 const phases=['Leitura','Meditação','Oração','Contemplação','Ação'];
 function lectio(root,slug){
  if(!Object.hasOwn(lectios,slug)){
-  surround(root,head('Leitura orante','Lectio divina','Escolha uma passagem para ler, meditar, rezar, contemplar e levar à vida.')+'<div class="dv-grid">'+Object.entries(lectios).map(([key,l])=>linkCard('#lectio/'+key,l.title,l.desc,l.ref)).join('')+'</div>'+citation('Verbum Domini, 87 · Santa Sé',LECTIO_URL));return;
+  surround(root,head('Leitura orante','Lectio divina','Escolha uma passagem para ler, meditar, rezar, contemplar e levar à vida.')+'<div class="dv-grid">'+Object.entries(lectios).map(([key,l])=>linkCard('#lectio/'+key,l.title,l.desc,l.ref,'lectio-'+key)).join('')+'</div>'+citation('Verbum Domini, 87 · Santa Sé',LECTIO_URL));return;
  }
  const l=lectios[slug],key='lectio.'+slug,notekey=key+'.nota';
  let idx=clamp(read(key,0),5);
  function show(){
-  const complete=idx===5,heading=back('#lectio','Todas as leituras orantes')+head('Lectio divina · '+l.ref,l.title);
+  const complete=idx===5,heading=back('#lectio','Todas as leituras orantes')+head('Lectio divina · '+l.ref,l.title)+(idx===0||complete?art('lectio-'+slug,'wide'):'');
   if(complete){
    const note=read(notekey,'');
    surround(root,heading+'<section class="panel dv-panel"><p class="eyebrow">Cinco etapas percorridas</p><h2>Leitura orante concluída</h2><p>'+esc(l.act)+'</p>'+(note?'<h3>Sua anotação</h3><p class="dv-note">'+esc(note)+'</p>':'')+'<div class="row"><button class="btn btn-primary" data-repeat>Rezar novamente</button>'+markButton+'</div></section>');

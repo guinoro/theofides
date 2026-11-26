@@ -94,6 +94,13 @@ function speechButton(button,text) {
   };
 }
 
+/* Imagem real do santo: a imagem principal do artigo na Wikipédia (Wikimedia Commons), via /api/santo. */
+const saintImgCache=new Map();
+export function saintImage(name){
+  if(!name)return Promise.resolve(null);
+  if(!saintImgCache.has(name))saintImgCache.set(name,fetch('./api/santo?nome='+encodeURIComponent(name)).then(r=>r.ok?r.json():null).then(j=>j&&j.image&&/^https:\/\/upload\.wikimedia\.org\//.test(j.image.src)?j.image:null).catch(()=>null));
+  return saintImgCache.get(name);
+}
 function renderSaint(shell,key) {
   const mmdd=key.slice(5), name=saints[mmdd], note=notes[mmdd];
   shell.innerHTML='<article class="panel dy-saint"><div class="dy-saint-mark" aria-hidden="true">'+icon('saint',32)+'</div>'+
@@ -104,6 +111,10 @@ function renderSaint(shell,key) {
     '<section class="panel dy-extra"><h3>Para rezar</h3><p class="reader-text">Senhor Jesus, que o testemunho dos teus santos me ajude a reconhecer quem precisa de cuidado neste dia. Dá-me coragem para servir com alegria. Amém.</p>'+
     '<a class="btn" href="'+rail('liturgia',key)+'">'+icon('book',17)+'Leituras desta data</a></section>'+
     '<p class="dy-note">A seleção do santo acompanha o calendário devocional. A celebração da Missa pode ser diferente. <a href="'+vaticanDay(key)+'" rel="noopener" target="_blank">Calendário do Vaticano</a>.</p>';
+  saintImage(name).then(img=>{const mark=shell.querySelector('.dy-saint-mark');if(!img||!mark||!mark.isConnected)return;
+    const fig=document.createElement('figure');fig.className='dy-saint-figure';
+    fig.innerHTML='<img src="'+esc(img.src)+'" alt="'+esc(name)+'" width="'+img.width+'" height="'+img.height+'" loading="lazy" decoding="async"><figcaption><a href="'+esc(img.page)+'" target="_blank" rel="noopener">Imagem: Wikimedia Commons</a> · <a href="'+esc(img.article)+'" target="_blank" rel="noopener">Wikipédia</a></figcaption>';
+    fig.querySelector('img').onload=()=>fig.classList.add('in');mark.replaceWith(fig);});
   if(note)speechButton(shell.querySelector('.dy-listen'),name+'. '+note);
   remember(shell.querySelector('.dy-save'),key,'santos',name+' · '+shortDate.format(dateAt(key)));
 }

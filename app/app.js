@@ -1,4 +1,5 @@
 import {startOffline,bindInstallPanel} from './install.js';
+import {sacred} from './art/sacred.js';
 import {icon,esc,readStore,writeStore,savedItems,toggleSaved,isSaved,stopSpeech,toast,haptic,markPrayed,prayedDays,dayStamp,speak,recordedFiles} from './shared.js';
 const main=document.querySelector('#main');
 const nav=[['hoje','sun','Hoje'],['explorar','compass','Explorar'],['salvos','bookmark','Salvos']];
@@ -19,7 +20,7 @@ const entries=[
 const homeQuick=['biblia','tercos','oracoes','novenas','santos','salmos'];
 const collections=[
  ['tercos/hoje','rosary','TERÇO GUIADO','Mistérios do dia','Rezar o terço','rosary'],
- ['biblia/JHN/1/1','bible','BÍBLIA NARRADA','Evangelho de João','Ouvir e acompanhar','headphones'],
+ ['biblia','bible','LEITURA ACOMPANHADA','Bíblia narrada','Ouvir e acompanhar','headphones'],
  ['novenas/aparecida','lilies','NOVENA','Nossa Senhora Aparecida','Começar a novena','candle']
 ];
 const extra=[
@@ -77,6 +78,8 @@ function weekStrip(){
  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=dayStamp(d),on=days.has(k),today=k===dayStamp(now);if(on)count++;cells+=`<li class="${on?'on ':''}${today?'today':''}" title="${on?'Você rezou neste dia':''}"><b></b>${names[i]}</li>`}
  return `<div class="week" aria-label="Sua semana de oração: ${count} de 7 dias"><ol aria-hidden="true">${cells}</ol><span>${count?count===1?'1 dia de oração nesta semana':count+' dias de oração nesta semana':'Sua semana de oração começa hoje'}</span></div>`;
 }
+/* Nos cartões da oração, obras reais do Commons: o mistério do dia e a imagem de Aparecida. */
+function realArt(route,img,now){const groups=['gloriosos','gozosos','dolorosos','gloriosos','luminosos','dolorosos','gozosos'];const key=route==='tercos/hoje'?groups[now.getDay()]+'-1':route.startsWith('novenas/')?'novena-'+route.split('/')[1]:'';return sacred[key]?.src||'./art/'+img+'.webp'}
 function renderHome(container,summary={}){
  const now=new Date(),date=dateKey(now),v=dailyVerse(now,summary),greeting=name().trim(),mo=moment(now);viewDate=date;
  const savedId='meditacao-'+date;if(summary.colorKey)applyLit(summary.colorKey);
@@ -86,7 +89,7 @@ function renderHome(container,summary={}){
  <article class="verse-card"><div class="verse-top"><span class="verse-label">${icon('sparkle',15)} Versículo do dia</span><div class="verse-actions">${navigator.share?`<button id="share-verse" class="verse-save" title="Compartilhar versículo" aria-label="Compartilhar versículo">${icon('external',17)}</button>`:''}<button id="save-verse" class="verse-save ${isSaved(savedId)?'marked':''}" title="Salvar versículo" aria-label="Salvar versículo" aria-pressed="${isSaved(savedId)}">${icon('bookmark',18)}</button></div></div><span class="quote-glyph" aria-hidden="true">“</span><blockquote>${esc(v.line)}</blockquote><a class="verse-ref" href="${v.link}"><i></i>${esc(v.ref)}</a>${botanical()}</article></div>
  <div class="now-grid"><a class="now-card now-moment" href="${mo.href}"><span class="sun" aria-hidden="true"></span><h3>${esc(mo.title)}</h3><span class="now-tag">${icon(mo.glyph,15)} ${esc(mo.tag)}</span><p>${esc(mo.text)}</p><span class="go">${esc(mo.go)} ${icon('chevron',14)}</span></a>${continueCard()}${candleCard()}</div>
  <section class="home-section">${sectionHeading('Acesso rápido','#explorar','Ver biblioteca')}<div class="quick-grid">${homeQuick.map(k=>tile(group(k),true)).join('')}</div></section>
- <section class="home-section featured">${sectionHeading('Para sua oração')}<div class="feature-grid">${collections.map(([route,img,cat,heading,action,ico])=>`<a class="feature-card" href="#${route}"><div class="feature-image"><img loading="lazy" src="./art/${img}.webp" alt=""><span class="media-badge">${icon(ico,15)}</span></div><div class="feature-copy"><h3>${heading}</h3><span class="feature-cat">${cat.charAt(0)+cat.slice(1).toLowerCase()}</span><span class="feature-action">${action} ${icon('chevron',14)}</span></div></a>`).join('')}</div></section>
+ <section class="home-section featured">${sectionHeading('Para sua oração')}<div class="feature-grid">${collections.map(([route,img,cat,heading,action,ico])=>(heading==='Mistérios do dia'&&(heading='Mistérios '+['gloriosos','gozosos','dolorosos','gloriosos','luminosos','dolorosos','gozosos'][now.getDay()]),0)||`<a class="feature-card" href="#${route}"><div class="feature-image"><img loading="lazy" src="${realArt(route,img,now)}" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='./art/${img}.webp'"><span class="media-badge">${icon(ico,15)}</span></div><div class="feature-copy"><h3>${heading}</h3><span class="feature-cat">${cat.charAt(0)+cat.slice(1).toLowerCase()}</span><span class="feature-action">${action} ${icon('chevron',14)}</span></div></a>`).join('')}</div></section>
  <section class="home-section listen">${sectionHeading('Escutar e contemplar')}<div class="library-grid">${['musicas','videos','lectio','formacao','caderno'].map(k=>tile(group(k))).join('')}</div></section>`;
  container.querySelector('#save-verse').onclick=e=>{const b=e.currentTarget,fresh=toggleSaved(savedId,v.ref+' · '+v.line,v.link);b.classList.toggle('marked',fresh);b.setAttribute('aria-pressed',String(fresh));b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');haptic()};
  container.querySelector('#share-verse')?.addEventListener('click',()=>navigator.share({title:'Versículo do dia · Theofides',text:'“'+v.line+'” ('+v.ref+')',url:location.origin+location.pathname+v.link}).catch(()=>{}));
