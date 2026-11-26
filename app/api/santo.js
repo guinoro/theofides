@@ -3,6 +3,7 @@
 const UA = 'TheofidesApp/1.0 (https://theofides.vercel.app; app catolico sem fins lucrativos)';
 const STOP = new Set(['sao', 'santa', 'santo', 'santos', 'santas', 'beato', 'beata', 'beatos', 'bem', 'aventurado', 'aventurada', 'de', 'da', 'do', 'dos', 'das', 'e', 'solenidade', 'festa', 'memoria', 'martir', 'martires', 'papa', 'bispo', 'virgem', 'companheiros', 'apostolo', 'apostolos', 'nossa', 'senhora']);
 const plain = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
+const PLACE = /^(paroquia|igreja|catedral|basilica|capela|santuario|colegio|escola|hospital|mosteiro|convento|abadia|diocese|arquidiocese|ordem|congregacao|irmandade|festa|rua|praca|avenida|bairro|municipio|cidade|rio|ilha|serra|clube|estadio|filme|novela|livro)\b|\b(municipio|bairro|cidade|freguesia|distrito|localidade|clube|filme)\b/;
 const RELIGIOUS = /sant|beat|papa|bispo|martir|religios|padre|sacerdote|freira|monja|apostol|virgem|igreja|catolic|doutor|monge|frade|franciscan|dominican|jesuit|carmel|eremita|abade|abadessa|evangelista|profeta|arcanjo|maria|jesus|cristo|senhora|solenidade|festa/;
 
 async function wiki(params) {
@@ -18,14 +19,22 @@ async function wiki(params) {
 async function find(name) {
   const query = name.replace(/^(Solenidade|Festa|Memória)\s+d[eao]s?\s+/i, '');
   const words = plain(name).split(' ').filter(w => w.length > 2 && !STOP.has(w));
-  const data = await wiki({ action: 'query', redirects: '1', generator: 'search', gsrlimit: '5', gsrsearch: query, prop: 'pageimages|description', piprop: 'thumbnail|name', pithumbsize: '900' });
-  const pages = (data.query?.pages || []).sort((a, b) => a.index - b.index);
-  for (const p of pages) {
-    if (!p.thumbnail?.source || !p.pageimage || /\.svg$/i.test(p.pageimage)) continue;
+  // 1) busca com títulos de redirecionamento ("Santa Teresinha" → "Teresa de Lisieux")
+  const found = await wiki({ action: 'query', list: 'search', srsearch: query, srlimit: '8', srprop: 'redirecttitle|sectiontitle' });
+  const titles = (found.query?.search || []).filter(r => {
+    const names = plain(r.title + ' ' + (r.redirecttitle || ''));
+    return !words.length || words.filter(w => names.includes(w)).length >= Math.min(2, words.length);
+  }).map(r => r.title);
+  if (!titles.length) return null;
+  // 2) imagem e descrição dessas páginas, na ordem da busca
+  const data = await wiki({ action: 'query', titles: titles.join('|'), prop: 'pageimages|description', piprop: 'thumbnail|name', pithumbsize: '900' });
+  const byTitle = new Map((data.query?.pages || []).map(p => [p.title, p]));
+  for (const t of titles) {
+    const p = byTitle.get(t);
+    if (!p?.thumbnail?.source || !p.pageimage || /\.svg$/i.test(p.pageimage)) continue;
     const title = plain(p.title), desc = plain(p.description);
-    const hits = words.filter(w => title.includes(w)).length;
-    if (words.length && hits < Math.min(2, words.length)) continue;
-    if (!RELIGIOUS.test(title + ' ' + desc)) continue;
+    if (!RELIGIOUS.test(title + ' ' + (desc || plain(name)))) continue;
+    if (PLACE.test(title) || PLACE.test(desc)) continue;
     return {
       src: p.thumbnail.source, width: p.thumbnail.width, height: p.thumbnail.height, file: p.pageimage,
       page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(p.pageimage),

@@ -98,7 +98,7 @@ function speechButton(button,text) {
 const saintImgCache=new Map();
 export function saintImage(name){
   if(!name)return Promise.resolve(null);
-  if(!saintImgCache.has(name))saintImgCache.set(name,fetch('./api/santo?nome='+encodeURIComponent(name)).then(r=>r.ok?r.json():null).then(j=>j&&j.image&&/^https:\/\/upload\.wikimedia\.org\//.test(j.image.src)?j.image:null).catch(()=>null));
+  if(!saintImgCache.has(name))saintImgCache.set(name,fetch('./api/santo?nome='+encodeURIComponent(name)).then(r=>r.ok?r.json():null).then(j=>j&&j.image&&/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(j.image.src)?j.image:null).catch(()=>null));
   return saintImgCache.get(name);
 }
 function renderSaint(shell,key) {
