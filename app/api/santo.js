@@ -3,8 +3,8 @@
 const UA = 'TheofidesApp/1.0 (https://theofides.vercel.app; app catolico sem fins lucrativos)';
 const STOP = new Set(['sao', 'santa', 'santo', 'santos', 'santas', 'beato', 'beata', 'beatos', 'bem', 'aventurado', 'aventurada', 'de', 'da', 'do', 'dos', 'das', 'e', 'solenidade', 'festa', 'memoria', 'martir', 'martires', 'papa', 'bispo', 'virgem', 'companheiros', 'apostolo', 'apostolos', 'nossa', 'senhora']);
 const plain = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z ]+/g, ' ').replace(/\s+/g, ' ').trim();
-const PLACE = /^(paroquia|igreja|catedral|basilica|capela|santuario|colegio|escola|hospital|mosteiro|convento|abadia|diocese|arquidiocese|ordem|congregacao|irmandade|festa|rua|praca|avenida|bairro|municipio|cidade|rio|ilha|serra|clube|estadio|filme|novela|livro)\b|\b(municipio|bairro|cidade|freguesia|distrito|localidade|clube|filme)\b/;
-const RELIGIOUS = /sant|beat|papa|bispo|martir|religios|padre|sacerdote|freira|monja|apostol|virgem|igreja|catolic|doutor|monge|frade|franciscan|dominican|jesuit|carmel|eremita|abade|abadessa|evangelista|profeta|arcanjo|maria|jesus|cristo|senhora|solenidade|festa/;
+const PLACE = /^(paroquia|faculdade|universidade|instituto|igreja|catedral|basilica|capela|santuario|colegio|escola|hospital|mosteiro|convento|abadia|diocese|arquidiocese|ordem|congregacao|irmandade|festa|rua|praca|avenida|bairro|municipio|cidade|rio|ilha|serra|clube|estadio|filme|novela|livro)\b|\b(municipio|bairro|cidade|freguesia|distrito|localidade|clube|filme)\b/;
+const RELIGIOUS = /\bsao\b|sant|beat|papa|bispo|martir|religios|padre|sacerdote|freira|monja|apostol|virgem|igreja|catolic|doutor|monge|frade|franciscan|dominican|jesuit|carmel|eremita|abade|abadessa|evangelista|profeta|arcanjo|maria|jesus|cristo|senhora|solenidade|festa/;
 
 async function wiki(params) {
   const url = 'https://pt.wikipedia.org/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: '2', ...params });
@@ -21,9 +21,10 @@ async function find(name) {
   const words = plain(name).split(' ').filter(w => w.length > 2 && !STOP.has(w));
   // 1) busca com títulos de redirecionamento ("Santa Teresinha" → "Teresa de Lisieux")
   const found = await wiki({ action: 'query', list: 'search', srsearch: query, srlimit: '8', srprop: 'redirecttitle|sectiontitle' });
-  const titles = (found.query?.search || []).filter(r => {
+  const titles = (found.query?.search || []).filter((r, i) => {
     const names = plain(r.title + ' ' + (r.redirecttitle || ''));
-    return !words.length || words.filter(w => names.includes(w)).length >= Math.min(2, words.length);
+    const hits = words.filter(w => names.includes(w)).length;
+    return !words.length || hits >= Math.min(2, words.length) || (i === 0 && hits >= 1);
   }).map(r => r.title);
   if (globalThis.__debug) globalThis.__debug.push({ results: (found.query?.search || []).map(r => [r.title, r.redirecttitle || '']), titles });
   if (!titles.length) return null;
