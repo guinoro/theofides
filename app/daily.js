@@ -94,6 +94,13 @@ function speechButton(button,text) {
   };
 }
 
+/* Imagem real do santo: a imagem principal do artigo na Wikipédia (Wikimedia Commons), via /api/santo. */
+const saintImgCache=new Map();
+export function saintImage(name){
+  if(!name)return Promise.resolve(null);
+  if(!saintImgCache.has(name))saintImgCache.set(name,fetch('./api/santo?nome='+encodeURIComponent(name)).then(r=>r.ok?r.json():null).then(j=>j&&j.image&&/^https:\/\/(upload|thumb)\.wikimedia\.org\//.test(j.image.src)?j.image:null).catch(()=>null));
+  return saintImgCache.get(name);
+}
 function renderSaint(shell,key) {
   const mmdd=key.slice(5), name=saints[mmdd], note=notes[mmdd];
   shell.innerHTML='<article class="panel dy-saint"><div class="dy-saint-mark" aria-hidden="true">'+icon('saint',32)+'</div>'+
@@ -104,6 +111,10 @@ function renderSaint(shell,key) {
     '<section class="panel dy-extra"><h3>Para rezar</h3><p class="reader-text">Senhor Jesus, que o testemunho dos teus santos me ajude a reconhecer quem precisa de cuidado neste dia. Dá-me coragem para servir com alegria. Amém.</p>'+
     '<a class="btn" href="'+rail('liturgia',key)+'">'+icon('book',17)+'Leituras desta data</a></section>'+
     '<p class="dy-note">A seleção do santo acompanha o calendário devocional. A celebração da Missa pode ser diferente. <a href="'+vaticanDay(key)+'" rel="noopener" target="_blank">Calendário do Vaticano</a>.</p>';
+  saintImage(name).then(img=>{const mark=shell.querySelector('.dy-saint-mark');if(!img||!mark||!mark.isConnected)return;
+    const fig=document.createElement('figure');fig.className='dy-saint-figure';
+    fig.innerHTML='<img src="'+esc(img.src)+'" alt="'+esc(name)+'" width="'+img.width+'" height="'+img.height+'" loading="lazy" decoding="async"><figcaption><a href="'+esc(img.page)+'" target="_blank" rel="noopener">Imagem: Wikimedia Commons</a> · <a href="'+esc(img.article)+'" target="_blank" rel="noopener">Wikipédia</a></figcaption>';
+    fig.querySelector('img').onload=()=>fig.classList.add('in');mark.replaceWith(fig);});
   if(note)speechButton(shell.querySelector('.dy-listen'),name+'. '+note);
   remember(shell.querySelector('.dy-save'),key,'santos',name+' · '+shortDate.format(dateAt(key)));
 }
@@ -125,6 +136,23 @@ async function externalDay(key) {
   } finally{clearTimeout(timer);}
 }
 
+/* Salmo cantado do dia no YouTube, logo depois do texto do salmo. */
+const videoCache=new Map();
+async function psalmVideo(anchor,key){
+  if(!anchor)return;
+  const box=document.createElement('section');box.className='dy-video';box.setAttribute('aria-label','Salmo cantado no YouTube');
+  box.innerHTML='<p class="dy-video-load muted">'+icon('video',16)+' Procurando o salmo cantado…</p>';anchor.after(box);
+  let info=videoCache.get(key);
+  if(!info){try{const r=await fetch('./api/salmo?data='+key);if(!r.ok)throw 0;info=await r.json();if(info.video)videoCache.set(key,info)}catch{info=null}}
+  if(!box.isConnected)return;
+  const search=info?.search||'https://www.youtube.com/results?search_query='+encodeURIComponent('salmo responsorial '+key.split('-').reverse().slice(0,2).join('/'));
+  const v=info?.video;
+  if(!v||!/^[\w-]{11}$/.test(v.id)){box.innerHTML='<a class="btn" href="'+esc(search)+'" target="_blank" rel="noopener">'+icon('video',17)+'Procurar o salmo cantado no YouTube</a>';return}
+  const watch='https://www.youtube.com/watch?v='+v.id;
+  box.innerHTML='<button type="button" class="dy-video-frame" aria-label="Tocar o vídeo: '+esc(v.title)+'"><img src="https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg" alt="" loading="lazy" width="480" height="360"><span class="dy-video-play" aria-hidden="true">'+icon('play',26)+'</span></button>'+
+   '<div class="dy-video-meta"><div><strong>'+esc(v.title)+'</strong><small>'+esc(v.channel||'YouTube')+'</small></div><a class="text-link" href="'+watch+'" target="_blank" rel="noopener">Abrir no YouTube '+icon('external',14)+'</a></div>';
+  box.querySelector('.dy-video-frame').onclick=e=>{stopSpeech();const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+v.id+'?autoplay=1&rel=0&playsinline=1';f.title=v.title;f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;f.className='dy-video-frame';e.currentTarget.replaceWith(f)};
+}
 function renderDay(shell,key,day) {
   const [title,color,season,alts,readings]=day;
   const gospel=readings.findIndex(r=>r[0]==='Evangelho');
@@ -151,6 +179,7 @@ function renderDay(shell,key,day) {
     actions.innerHTML=contextLink;
     if(!ranges?.length){
       lines.innerHTML='<p class="muted">O texto desta referência está disponível na página da Missa.</p>';
+      if(label==='Salmo responsorial')psalmVideo(lines.firstElementChild,key);
       actions.insertAdjacentHTML('afterbegin',ext(massSource(key),'Ler a passagem'));return;
     }
     lines.innerHTML='<p class="muted">Abrindo o texto bíblico…</p>';
@@ -168,6 +197,7 @@ function renderDay(shell,key,day) {
         'O Lecionário da Missa tem redação própria.</p>';
       const button=document.createElement('button');button.className='btn btn-primary';actions.prepend(button);
       speechButton(button,full.replace(/^\d+(?:-\d+)?\s+/gm,''));
+      if(label==='Salmo responsorial')psalmVideo(lines.querySelector('.dy-verse-lines'),key);
     }catch{
       if(active!==ticket||!lines.isConnected)return;
       lines.innerHTML='<p class="muted">Não foi possível abrir esta passagem. Consulte as leituras da data na página da paróquia.</p>';

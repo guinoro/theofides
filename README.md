@@ -18,3 +18,15 @@ A aplicação estática está em `app/`. Use essa pasta como raiz de publicaçã
 - 107 gravações em `app/audio/` (voz Antônio, ElevenLabs, pt-BR): todas as orações, Terço da Misericórdia, anúncio dos 20 mistérios, as 4 novenas (36 dias), Lectio Divina e exame de consciência.
 - `shared.js` toca a gravação quando o texto narrado tem entrada em `audio/manifest.js` (chave `textKey`); se não tiver, usa a melhor voz pt-BR do aparelho.
 - Se mudar o texto de uma oração, a chave muda e aquele trecho volta para a voz do aparelho até ser regravado.
+
+## Salmo cantado do dia (26/11/2026)
+
+- Na liturgia, aba "Salmo responsorial", aparece logo após o texto o vídeo do salmo cantado no YouTube (carrega só ao tocar, via youtube-nocookie).
+- `app/api/salmo.js` (função da Vercel) pega a referência e o refrão do dia no serviço Liturgia Diária e escolhe no YouTube o vídeo cujo título bate com o número do salmo e o refrão. Resposta fica em cache por 12 h.
+- Sem vídeo confiável, sem internet ou rodando local com `abrir.py`, aparece o botão "Procurar o salmo cantado no YouTube".
+
+## Imagens reais (26/11/2026)
+
+- `app/art/sacred.js`: obras do Wikimedia Commons (domínio público ou licença livre, com crédito na legenda) para novenas, Lectio Divina e mistérios do terço. Carregadas direto do Commons; se falharem, somem.
+- Santo do dia: `app/api/santo.js` busca a imagem principal do artigo na Wikipédia em português e guarda a resposta em cache por 30 dias.
+- Faltam obras verificadas para Natividade, Bodas de Caná, Caminho do Calvário e Crucificação (o anúncio desses mistérios segue sem imagem).
