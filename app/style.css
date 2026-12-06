@@ -506,3 +506,5 @@ button.dy-video-frame:hover .dy-video-play{transform:scale(1.08)}
 .dy-lectionary .dy-refrain{font-weight:600;color:var(--ink);margin-bottom:1em}
 .dy-lectionary .dy-refrain span{color:var(--gold);font-weight:400;margin-right:.2em}
 .dy-lectionary .dy-response{margin-top:1em}
+.dy-lectionary .dy-r{color:var(--gold);font-weight:600;white-space:nowrap}
+.dy-lectionary .dy-strophe{margin-top:.9em}

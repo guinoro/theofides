@@ -157,14 +157,16 @@ function lectionaryHtml(item,label,ref){
   const verseHtml=t=>esc(t).replace(/(^|[\s“"‘'(—–-])(\d{1,3})(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇa-záéíóúâêôãõç“"‘'])/g,'$1<sup>$2</sup>');
   let body='';
   if(isPsalm){
-    body+=(item.refrao?'<p class="dy-refrain"><span aria-hidden="true">℟.</span> '+esc(item.refrao)+'</p>':'');
-    body+=String(item.texto||'').split(/\n+/).filter(Boolean).map(st=>'<p>'+verseHtml(st.trim())+'</p>').join('');
+    const R='<span class="dy-r" aria-label="Refrão">℟.</span>';
+    body+=(item.refrao?'<p class="dy-refrain">'+R+' '+esc(item.refrao)+'</p>':'');
+    body+=String(item.texto||'').split(/\n+/).filter(Boolean).map(st=>'<p class="dy-strophe">— '+verseHtml(st.trim().replace(/^[–—-]\s*/,''))+(item.refrao?' '+R:'')+'</p>').join('');
   }else{
     body+=(item.titulo?'<p class="dy-intro">'+esc(item.titulo)+'</p>':'');
     const paras=String(item.texto||'').split(/\n+/).filter(Boolean);
     body+=paras.map((pp,i)=>'<p>'+(i===0&&first&&!/^\d/.test(pp)?'<sup>'+esc(first)+'</sup>':'')+verseHtml(pp.trim().replace(/^″/,'“'))+'</p>').join('');
     body+='<p class="dy-response">— '+(isGospel?'Palavra da Salvação.':'Palavra do Senhor.')+'<br><strong>— '+(isGospel?'Glória a vós, Senhor.':'Graças a Deus.')+'</strong></p>';
   }
+  if(isPsalm&&item.refrao){const strophes=String(item.texto||'').split(/\n+/).filter(Boolean).map(t=>t.replace(/^[–—-]\s*/,''));return {html:'<div class="dy-verse-lines reader-text dy-lectionary">'+body+'</div><p class="dy-note">Lecionário da Missa, tradução litúrgica da CNBB.</p>',spoken:[item.refrao,...strophes.flatMap(t=>[t,item.refrao])].join(' ')}}
   const spoken=(isPsalm?(item.refrao?item.refrao+' ':''):(item.titulo?item.titulo+'. ':''))+String(item.texto||'').replace(/(^|[\s“"‘'(—–-])\d{1,3}(?=\S)/g,'$1').replace(/[″–]/g,' ')+(isPsalm?'':(isGospel?' Palavra da Salvação.':' Palavra do Senhor.'));
   return {html:'<div class="dy-verse-lines reader-text dy-lectionary">'+body+'</div><p class="dy-note">Lecionário da Missa, tradução litúrgica da CNBB.</p>',spoken};
 }
@@ -217,6 +219,10 @@ function renderDay(shell,key,day) {
     const item=lect&&Array.isArray(lect[LECT_KEY[label]])?lect[LECT_KEY[label]][occurrence]||lect[LECT_KEY[label]][0]:null;
     if(item&&typeof item.texto==='string'&&item.texto.trim()){
       const {html,spoken}=lectionaryHtml(item,label,item.referencia||ref);
+      if(label==='Salmo responsorial'&&/^Sl\s*\d+(\(\d+\))?$/.test(String(item.referencia||'').trim())){
+        const vv=(String(ref).split(',')[1]||'').replace(/\.$/,'').replace(/(\d+)((?:-\d+){2,})/g,(m,a,rest)=>a+'-'+rest.split('-').pop());
+        const h=passage.querySelector('.dy-passage-head h3');if(h)h.textContent=item.referencia.trim()+(vv?', '+vv.replace(/\./g,'. '):'');
+      }
       lines.innerHTML=html;
       const button=document.createElement('button');button.className='btn btn-primary';actions.prepend(button);speechButton(button,spoken);
       if(label==='Salmo responsorial')psalmVideo(lines.querySelector('.dy-verse-lines'),key);
