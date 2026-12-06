@@ -500,3 +500,9 @@ button.dy-video-frame:hover .dy-video-play{transform:scale(1.08)}
 .dv-thumb{display:block;width:calc(100% + 2*clamp(16px,2.5vw,30px));max-width:none;margin:0 calc(-1*clamp(16px,2.5vw,30px)) 14px;aspect-ratio:16/8;object-fit:cover;object-position:center 30%;transition:transform .8s var(--ease)}
 .dv-card.has-thumb:hover .dv-thumb{transform:scale(1.03)}
 @media(max-width:680px){.dv-thumb{width:calc(100% + 32px);margin:0 -16px 12px}}
+/* lecionário */
+.dy-lectionary .dy-intro{font-style:italic;color:var(--muted);margin-bottom:.9em}
+.dy-lectionary sup{color:var(--gold);font-family:var(--sans);font-size:.62em;font-weight:600;margin-right:.15em}
+.dy-lectionary .dy-refrain{font-weight:600;color:var(--ink);margin-bottom:1em}
+.dy-lectionary .dy-refrain span{color:var(--gold);font-weight:400;margin-right:.2em}
+.dy-lectionary .dy-response{margin-top:1em}

@@ -136,6 +136,39 @@ async function externalDay(key) {
   } finally{clearTimeout(timer);}
 }
 
+/* Textos do Lecionário (tradução litúrgica da CNBB, a mesma do Pocket Terço e da Liturgia Diária),
+   pelo serviço Liturgia Diária. Sem internet, o app cai na Bíblia Portuguesa Mundial. */
+const lectCache=new Map();
+function lectionary(key){
+  if(!lectCache.has(key)){
+    const [y,m,d]=key.split('-');
+    const job=(async()=>{const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),8500);
+      try{const r=await fetch('https://liturgia.up.railway.app/v2/?dia='+d+'&mes='+m+'&ano='+y,{signal:ctrl.signal});if(!r.ok)throw 0;
+        const data=await r.json();if(data.data!==d+'/'+m+'/'+y||!data.leituras)throw 0;return data.leituras}
+      catch{lectCache.delete(key);return null}finally{clearTimeout(t)}})();
+    lectCache.set(key,job);
+  }
+  return lectCache.get(key);
+}
+const LECT_KEY={'Primeira leitura':'primeiraLeitura','Salmo responsorial':'salmo','Segunda leitura':'segundaLeitura','Evangelho':'evangelho','Leitura':'extras'};
+function lectionaryHtml(item,label,ref){
+  const isPsalm=label==='Salmo responsorial',isGospel=label==='Evangelho';
+  const first=(String(ref).match(/,(\d+)/)||[])[1]||'';
+  const verseHtml=t=>esc(t).replace(/(^|[\s“"‘'(—–-])(\d{1,3})(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇa-záéíóúâêôãõç“"‘'])/g,'$1<sup>$2</sup>');
+  let body='';
+  if(isPsalm){
+    body+=(item.refrao?'<p class="dy-refrain"><span aria-hidden="true">℟.</span> '+esc(item.refrao)+'</p>':'');
+    body+=String(item.texto||'').split(/\n+/).filter(Boolean).map(st=>'<p>'+verseHtml(st.trim())+'</p>').join('');
+  }else{
+    body+=(item.titulo?'<p class="dy-intro">'+esc(item.titulo)+'</p>':'');
+    const paras=String(item.texto||'').split(/\n+/).filter(Boolean);
+    body+=paras.map((pp,i)=>'<p>'+(i===0&&first&&!/^\d/.test(pp)?'<sup>'+esc(first)+'</sup>':'')+verseHtml(pp.trim().replace(/^″/,'“'))+'</p>').join('');
+    body+='<p class="dy-response">— '+(isGospel?'Palavra da Salvação.':'Palavra do Senhor.')+'<br><strong>— '+(isGospel?'Glória a vós, Senhor.':'Graças a Deus.')+'</strong></p>';
+  }
+  const spoken=(isPsalm?(item.refrao?item.refrao+' ':''):(item.titulo?item.titulo+'. ':''))+String(item.texto||'').replace(/(^|[\s“"‘'(—–-])\d{1,3}(?=\S)/g,'$1').replace(/[″–]/g,' ')+(isPsalm?'':(isGospel?' Palavra da Salvação.':' Palavra do Senhor.'));
+  return {html:'<div class="dy-verse-lines reader-text dy-lectionary">'+body+'</div><p class="dy-note">Lecionário da Missa, tradução litúrgica da CNBB.</p>',spoken};
+}
+
 /* Salmo cantado do dia no YouTube, logo depois do texto do salmo. */
 const videoCache=new Map();
 async function psalmVideo(anchor,key){
@@ -177,6 +210,18 @@ function renderDay(shell,key,day) {
     const lines=passage.querySelector('.dy-lines'),actions=passage.querySelector('.dy-passage-actions');
     const contextLink=jump?'<a class="btn" href="'+jump+'">'+icon('book',17)+'Abrir capítulo</a>':'';
     actions.innerHTML=contextLink;
+    const occurrence=readings.slice(0,index).filter(r=>r[0]===label).length;
+    lines.innerHTML='<p class="muted">Abrindo a leitura…</p>';
+    const lect=await lectionary(key);
+    if(active!==ticket||!lines.isConnected)return;
+    const item=lect&&Array.isArray(lect[LECT_KEY[label]])?lect[LECT_KEY[label]][occurrence]||lect[LECT_KEY[label]][0]:null;
+    if(item&&typeof item.texto==='string'&&item.texto.trim()){
+      const {html,spoken}=lectionaryHtml(item,label,item.referencia||ref);
+      lines.innerHTML=html;
+      const button=document.createElement('button');button.className='btn btn-primary';actions.prepend(button);speechButton(button,spoken);
+      if(label==='Salmo responsorial')psalmVideo(lines.querySelector('.dy-verse-lines'),key);
+      return;
+    }
     if(!ranges?.length){
       lines.innerHTML='<p class="muted">O texto desta referência está disponível na página da Missa.</p>';
       if(label==='Salmo responsorial')psalmVideo(lines.firstElementChild,key);
