@@ -279,16 +279,12 @@ dialog[open]{animation:dlg-in .4s var(--ease)}dialog[open]::backdrop{animation:f
 
 /* ------------------------------------------------------------- transições */
 ::view-transition-old(root),::view-transition-new(root){animation:none}
-#main{view-transition-name:page}
-::view-transition-old(page){animation:.22s var(--ease) both page-out}
-::view-transition-new(page){animation:.5s var(--ease) both page-in}
-html[data-nav=back]::view-transition-old(page){animation-name:page-out-back}
-html[data-nav=back]::view-transition-new(page){animation-name:page-in-back}
-@keyframes page-out{to{opacity:0;transform:translateX(-14px)}}
+/* A troca de página anima só o conteúdo, sem View Transitions: no Safari elas desenham #main por cima do topo e da navbar. */
 @keyframes page-in{from{opacity:0;transform:translateX(22px)}}
-@keyframes page-out-back{to{opacity:0;transform:translateX(14px)}}
 @keyframes page-in-back{from{opacity:0;transform:translateX(-22px)}}
 .page-enter{animation:page-in .5s var(--ease) both}
+html[data-nav=back] .page-enter{animation-name:page-in-back}
+html,body{overflow-x:clip} /* o deslize lateral não pode alargar a página */
 html.splash-on body{overflow:hidden}
 html.splash-leaving #main,html.splash-leaving .masthead{animation:app-reveal 1.2s var(--ease) .25s both}
 @keyframes app-reveal{from{opacity:.4;transform:scale(1.025)}}
@@ -412,7 +408,7 @@ html body .dy-tabs [aria-pressed=true]{background:var(--green);color:var(--on-gr
  .wrap,.mast-inner{width:calc(100% - 32px)}
  .mast-inner{display:flex;justify-content:space-between;min-height:60px}.brand img{height:36px;width:32px}.brand span{font-size:1.72rem}.mast-actions{gap:2px}.nav-main{display:none}
  #profile{width:34px;height:34px;margin-left:4px}
- #mobile-nav{position:fixed;z-index:31;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 88%,transparent);border:1px solid var(--line);border-radius:22px;display:flex;justify-content:space-around;padding:6px;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:var(--sh-2)}
+ #mobile-nav{position:fixed;z-index:31;left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 96%,transparent);border:1px solid var(--line);border-radius:22px;display:flex;justify-content:space-around;padding:6px;backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);box-shadow:var(--sh-2)}
  #mobile-nav a{position:relative;display:grid;justify-items:center;gap:1px;flex:1;min-height:50px;align-content:center;color:var(--muted);font-size:.7rem;font-weight:600;border-radius:16px;transition:color .25s,background .35s var(--ease)}
  #mobile-nav a[aria-current]{color:var(--ink);background:var(--hover)}#mobile-nav a[aria-current] svg{stroke-width:2.1;color:var(--gold)}
  #mobile-nav a:active{transform:scale(.95)}
@@ -445,7 +441,6 @@ html body .dy-tabs [aria-pressed=true]{background:var(--green);color:var(--on-gr
 }
 @media print{.masthead,#mobile-nav,.footer,.toast{display:none}}
 /* troca de tema: a nova luz se abre a partir do botão */
-html.theme-vt #main{view-transition-name:none}
 html.theme-vt::view-transition-old(root){animation:none}
 html.theme-vt::view-transition-new(root){animation:theme-reveal .75s var(--ease-io)}
 @keyframes theme-reveal{from{clip-path:circle(0 at var(--vt-x) var(--vt-y))}to{clip-path:circle(150vmax at var(--vt-x) var(--vt-y))}}

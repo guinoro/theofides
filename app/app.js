@@ -172,7 +172,7 @@ async function render(){
  const id=++pageTicket,raw=location.hash.replace(/^#\/?/,'')||'hoje';if(raw==='main'){history.replaceState(null,'','#hoje');return render()}
  const [base,...parts]=raw.split('/'),slug=parts.join('/'),parent=base==='hoje'||base==='abertura'?'hoje':['salvos','caderno','ajustes'].includes(base)?'salvos':'explorar';
  stopSpeech();document.querySelectorAll('audio,video').forEach(e=>e.pause());document.querySelector('.nav-main').innerHTML=navel(parent);document.querySelector('#mobile-nav').innerHTML=navel(parent,true);profileBadge();document.title=(titles[base]||'Página')+' · Theofides';
- const host=document.createElement('div');host.className=base==='hoje'||base==='abertura'?'home-page':'inside-page';if(!document.startViewTransition&&id>1)host.classList.add('page-enter');main.replaceChildren(host);window.scrollTo({top:0,behavior:'instant'});
+ const host=document.createElement('div');host.className=base==='hoje'||base==='abertura'?'home-page':'inside-page';if(id>1)host.classList.add('page-enter');main.replaceChildren(host);window.scrollTo({top:0,behavior:'instant'});
  if(base!=='hoje'&&base!=='abertura'){const crumbs=document.createElement('div');crumbs.className='crumbs';crumbs.innerHTML=`<a href="#hoje">Hoje</a> ${icon('chevron',12)} ${base==='explorar'?'':`<a href="#${parent}">${parent==='salvos'?'Meu espaço':'Explorar'}</a> ${icon('chevron',12)}`}<span>${esc(titles[base]||'Página')}</span>`;main.insertBefore(crumbs,host)}
  try{
  if(base==='hoje'||base==='abertura'){const quick=await Promise.race([import('./daily.js'),new Promise(r=>setTimeout(()=>r(null),350))]);if(id!==pageTicket)return;if(quick){renderHome(host,quick.getDaySummary(new Date()));return}renderHome(host);const d=await import('./daily.js');if(id===pageTicket){renderHome(host,d.getDaySummary(new Date()));host.querySelectorAll(':scope>*').forEach(x=>x.style.animation='none')}return}
@@ -189,8 +189,7 @@ async function render(){
 function navigate(){
  if(searchDialog.open)searchDialog.close();
  const d=depthOf(location.hash);document.documentElement.dataset.nav=d<lastDepth?'back':'forward';lastDepth=d;
- if(!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches||window.theofidesSplash?.active){render();return}
- document.startViewTransition(()=>Promise.race([render(),new Promise(r=>setTimeout(r,260))]));
+ render();
 }
 /* ----- busca ----- */
 let selected=0;
