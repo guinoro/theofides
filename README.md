@@ -30,3 +30,11 @@ A aplicação estática está em `app/`. Use essa pasta como raiz de publicaçã
 - `app/art/sacred.js`: obras do Wikimedia Commons (domínio público ou licença livre, com crédito na legenda) para novenas, Lectio Divina e mistérios do terço. Carregadas direto do Commons; se falharem, somem.
 - Santo do dia: `app/api/santo.js` busca a imagem principal do artigo na Wikipédia em português e guarda a resposta em cache por 30 dias.
 - Faltam obras verificadas para Natividade, Bodas de Caná, Caminho do Calvário e Crucificação (o anúncio desses mistérios segue sem imagem).
+
+## Destaques e imagem do versículo (27/12/2026)
+
+- Na Bíblia e nos Salmos, tocar em um versículo abre as opções: quatro cores, nota, copiar, ouvir e criar imagem. Tocar no vizinho estende o trecho.
+- `app/marks.js` guarda os destaques no navegador (`theofides.marks`). Eles aparecem em Salvos e entram na cópia de dados de Preferências.
+- `app/share-image.js` desenha a imagem no próprio aparelho (Stories 1080×1920 ou quadrada 1080×1080) e abre o menu de compartilhar. Sem esse menu, oferece o download.
+- Fundos: Rembrandt e Kramskoi (domínio público, Wikimedia Commons, em `app/art/verso-*.jpg`), pergaminho e noite. O versículo do dia usa o mesmo criador.
+- O endereço que sai na imagem está na constante `site`, em `share-image.js`.

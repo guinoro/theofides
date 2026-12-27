@@ -1,4 +1,5 @@
-import {speak, stopSpeech, toggleSaved, isSaved, icon, esc, readStore, writeStore} from './shared.js';
+import {speak, stopSpeech, toggleSaved, isSaved, icon, esc, readStore, writeStore, toast, haptic} from './shared.js';
+import {colors, readMarks, updateMarks, markId, tidy, quote, reference, passageHref} from './marks.js';
 
 const dataUrl = new URL('./data/bible.json', import.meta.url);
 const sourceUrl = 'https://ebible.org/find/details.php?id=porbrbsl';
@@ -106,7 +107,7 @@ function addStyles() {
   .bf-reader{position:relative;scroll-margin-top:5rem}.bf-title{margin:0;font:500 clamp(1.8rem,4vw,2.6rem)/1.18 Georgia,serif;letter-spacing:-.035em}
   .bf-reader-top{display:flex;justify-content:space-between;align-items:center;gap:.7rem;flex-wrap:wrap}
   .bf-size{display:flex;gap:.4rem;align-items:center;font-size:.85rem}.bf-size select{padding:.25rem .4rem;min-height:36px}
-  .bf-playbar{position:sticky;top:var(--bf-sticky,0);z-index:3;padding:.55rem .3rem .25rem;background:var(--card,#fff);border-block:1px solid #aaa4;margin:.9rem 0}.bf-controls{margin:0}.bf .btn[hidden]{display:none}.bf-rate{margin-inline-start:auto}.bf-rate select{background:transparent;color:inherit;border:1px solid #aaa7;border-radius:.4rem;padding:.4rem;min-height:37px}.bf-status{font-size:.9rem;min-height:1.4rem;margin:.4rem 0}
+  .bf-speaking .bf-playbar{position:sticky;top:var(--bf-sticky,0);z-index:3}.bf-playbar{padding:.55rem .3rem .25rem;background:var(--card,#fff);border-block:1px solid #aaa4;margin:.9rem 0}.bf-controls{margin:0}.bf .btn[hidden]{display:none}.bf-rate{margin-inline-start:auto}.bf-rate select{background:transparent;color:inherit;border:1px solid #aaa7;border-radius:.4rem;padding:.4rem;min-height:37px}.bf-status{font-size:.9rem;min-height:1.4rem;margin:.4rem 0}
   .bf-verses{max-width:47rem;margin:1rem auto;font:400 var(--bf-type,1.2rem)/1.75 Georgia,'Times New Roman',serif}
   .bf-verse{padding:.33em .5em;border-radius:.35rem;margin:.15em 0;scroll-margin-block:35vh 35vh}
   .bf-verse[aria-current=true]{background:rgba(150,113,56,.13);box-shadow:inset 2px 0 #a3814c}
@@ -131,7 +132,7 @@ export async function renderBible(root, {psalm=false}={}) {
   wrapper.className = 'bf';
   root.replaceChildren(wrapper);
   const active = () => mount === currentMount && root.contains(wrapper);
-  wrapper.innerHTML = `<header class="bf-head"><h1>${psalm ? 'Salmos' : 'Bíblia narrada'}</h1><p class="muted">${psalm ? 'Os 150 salmos para ler, escutar e rezar.' : 'Leia ou escute os 73 livros, versículo por versículo.'}</p></header><div class="panel" role="status">Carregando o texto bíblico…</div>`;
+  wrapper.innerHTML = `<header class="bf-head"><h1>${psalm ? 'Salmos' : 'Bíblia narrada'}</h1><p class="muted">${psalm ? 'Os 150 salmos para ler, escutar e rezar.' : 'Toque em um versículo para destacar, anotar ou compartilhar.'}</p></header><div class="panel" role="status">Carregando o texto bíblico…</div>`;
   let books;
   try {
     books = await loadBible();
@@ -155,6 +156,8 @@ export async function renderBible(root, {psalm=false}={}) {
   let speaking = false;
   let speechSession = 0;
   let message = '';
+  let picked = [];
+  let sheet = null;
   let size = readValue('text-size','normal');
   if (!['normal','grande','maior'].includes(size)) size = 'normal';
   const $ = sel => wrapper.querySelector(sel);
@@ -177,6 +180,8 @@ export async function renderBible(root, {psalm=false}={}) {
     const playing = view('listen');
     playing.innerHTML = `${icon(speaking ? 'pause' : 'play',16)} ${speaking ? 'Pausar' : 'Ouvir' + (verse > 0 ? ' daqui' : (psalm ? ' salmo' : ' capítulo'))}`;
     playing.setAttribute('aria-pressed', String(speaking));
+    wrapper.classList.toggle('bf-speaking', speaking);
+    wrapper.style.setProperty('--bf-sticky', (document.querySelector('.masthead')?.offsetHeight || 0) + 'px');
     view('stop').hidden = !speaking && !message.startsWith('Pausado');
     const saved = isSaved(favoriteId());
     view('save').innerHTML = `${icon('bookmark',16)} ${saved ? 'Salvo' : 'Salvar'}`;
@@ -184,7 +189,7 @@ export async function renderBible(root, {psalm=false}={}) {
     view('status').textContent = message || `Versículo ${verses()[verse][0]} de ${verses().at(-1)[0]} · Voz do dispositivo`;
     $('.bf-verse[aria-current=true]')?.removeAttribute('aria-current');
     const paragraph = $(`[data-vrow="${verse}"]`);
-    paragraph?.setAttribute('aria-current','true');
+    if (speaking || verse > 0) paragraph?.setAttribute('aria-current','true');
   }
   function readVerse(token) {
     if (!active() || token !== speechSession || !speaking) return;
@@ -241,7 +246,107 @@ export async function renderBible(root, {psalm=false}={}) {
     controls();
     if (keepReading) listen();
   }
+  /* ----- marcar versículos ----- */
+  const label = i => verses()[i][0];
+  const pickedVerses = () => picked.map(i => ({id:markId(book.id, chapter, label(i)), text:tidy(verses()[i][1]), bookName:book.name}));
+  const pickedRef = () => reference(book.id, book.name, chapter, picked.map(label));
+  const pickedText = () => pickedVerses().map(v => v.text).join(' ');
+  function paintMarks() {
+    const all = readMarks();
+    wrapper.querySelectorAll('.bf-verse').forEach(row => {
+      const i = Number(row.dataset.vrow), mark = all[markId(book.id, chapter, label(i))], on = picked.includes(i);
+      if (mark?.c) row.dataset.mark = mark.c; else delete row.dataset.mark;
+      row.classList.toggle('noted', Boolean(mark?.n));
+      row.classList.toggle('picked', on);
+      row.querySelector('.bf-n').setAttribute('aria-pressed', String(on));
+    });
+  }
+  function closeSheet() {
+    picked = [];
+    window.removeEventListener('hashchange', closeSheet);
+    document.removeEventListener('keydown', sheetKeys);
+    sheet?.remove();
+    sheet = null;
+    wrapper.classList.remove('bf-marking');
+    if (active()) paintMarks();
+  }
+  function sheetKeys(e) { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) closeSheet(); }
+  function openNote() {
+    const targets = pickedVerses(), first = targets[0];
+    const dialog = document.createElement('dialog');
+    dialog.className = 'mk-note';
+    dialog.setAttribute('aria-labelledby', 'mk-note-title');
+    dialog.innerHTML = `<form method="dialog"><h2 id="mk-note-title">${esc(pickedRef())}</h2><label class="label">Sua nota<textarea class="field" rows="5" maxlength="2000" placeholder="O que este versículo diz a você hoje?">${esc(readMarks()[first.id]?.n || '')}</textarea></label><div class="row"><button class="btn btn-primary" value="save">Guardar nota</button><button class="btn" value="cancel">Cancelar</button></div></form>`;
+    document.body.append(dialog);
+    dialog.addEventListener('close', () => {
+      const text = dialog.querySelector('textarea').value.trim();
+      const save = dialog.returnValue === 'save';
+      dialog.remove();
+      if (!save || !updateMarks([first], {n:text})) return;
+      toast(text ? 'Nota guardada em Salvos.' : 'Nota removida.');
+      if (active()) { paintMarks(); paintSheet(); }
+    });
+    dialog.showModal();
+  }
+  function paintSheet() {
+    if (!sheet) return;
+    const all = readMarks(), marks = pickedVerses().map(v => all[v.id]);
+    sheet.querySelector('h2').textContent = pickedRef();
+    sheet.querySelectorAll('[data-color]').forEach(b => b.setAttribute('aria-pressed', String(marks.every(m => m?.c === b.dataset.color))));
+    sheet.querySelector('[data-mk=note]').textContent = marks[0]?.n ? 'Ver nota' : 'Anotar';
+  }
+  function openSheet() {
+    sheet = document.createElement('section');
+    sheet.className = 'mk-sheet';
+    sheet.setAttribute('aria-label', 'Versículo selecionado');
+    sheet.innerHTML = `<div class="mk-head"><h2 role="status"></h2><button type="button" class="icon-button" data-mk="close" aria-label="Fechar">${icon('close',20)}</button></div>
+    <div class="mk-colors" role="group" aria-label="Cor do destaque">${colors.map(([id,name]) => `<button type="button" data-color="${id}">${name}</button>`).join('')}</div>
+    <button type="button" class="btn btn-primary" data-mk="image">${icon('image',19)} Criar imagem</button>
+    <div class="mk-more"><button type="button" class="btn" data-mk="copy">Copiar</button><button type="button" class="btn" data-mk="note">Anotar</button><button type="button" class="btn" data-mk="listen">Ouvir</button></div>`;
+    sheet.onclick = async e => {
+      const b = e.target.closest('button');
+      if (!b || !picked.length) return;
+      if (b.dataset.color) {
+        const remove = b.getAttribute('aria-pressed') === 'true';
+        if (updateMarks(pickedVerses(), {c:remove ? '' : b.dataset.color})) { haptic(); paintMarks(); paintSheet(); }
+      }
+      const action = b.dataset.mk;
+      if (action === 'close') closeSheet();
+      if (action === 'note') openNote();
+      if (action === 'listen') { const from = picked[0]; closeSheet(); stop(); selectVerse(from); listen(); }
+      if (action === 'copy') {
+        const link = location.origin + location.pathname + passageHref(book.id, chapter, label(picked[0]));
+        try { await navigator.clipboard.writeText(`${quote(pickedText())} (${pickedRef()})\n${link}`); toast('Versículo copiado.'); }
+        catch { toast('Não foi possível copiar neste navegador.'); }
+      }
+      if (action === 'image') {
+        const passage = {text:pickedText(), ref:pickedRef()};
+        try { (await import('./share-image.js')).openShareImage(passage); }
+        catch { toast('O criador de imagens não abriu. Confira sua conexão.'); }
+      }
+    };
+    document.body.append(sheet);
+    window.addEventListener('hashchange', closeSheet);
+    document.addEventListener('keydown', sheetKeys);
+    wrapper.classList.add('bf-marking');
+  }
+  /* Tocar escolhe o versículo; tocar no vizinho estende o trecho. */
+  function pick(index) {
+    const first = picked[0], last = picked.at(-1);
+    if (picked.length === 1 && index === first) return closeSheet();
+    if (index === first) picked = picked.slice(1);
+    else if (picked.includes(index)) picked = picked.filter(i => i < index);
+    else if (picked.length && (index === first - 1 || index === last + 1)) picked = [...picked, index].sort((a,b) => a-b);
+    else picked = [index];
+    haptic();
+    if (!sheet) openSheet();
+    paintMarks();
+    paintSheet();
+    const r = $(`[data-vrow="${index}"]`).getBoundingClientRect(), limit = sheet.getBoundingClientRect().top - 12;
+    if (innerWidth <= 680 && r.bottom > limit) window.scrollBy({top:Math.min(r.bottom - limit, r.top - 80), behavior:'smooth'});
+  }
   function openChapter(nextBook, nextChapter, verseLabel, scroll) {
+    if (sheet) closeSheet();
     stop();
     book = nextBook;
     chapter = limitChapter(nextChapter, book);
@@ -278,7 +383,7 @@ export async function renderBible(root, {psalm=false}={}) {
     <label class="bf-size"><span>Texto</span><select aria-label="Tamanho do texto" data-bf="size"><option value="normal">Normal</option><option value="grande">Grande</option><option value="maior">Maior</option></select></label></div>
     <div class="bf-playbar"><div class="bf-controls">${button('Ouvir','listen',true)}${button('Parar','stop')}${button('Salvar','save')}<label class="bf-rate"><select aria-label="Velocidade da narração" data-bf="rate">${[0.75,1,1.25,1.5].map(speed => `<option value="${speed}">${String(speed).replace('.',',')}×</option>`).join('')}</select></label></div><p role="status" data-bf="status" class="bf-status muted"></p></div>
     ${book.intro && chapter === 1 ? `<details class="bf-credits"><summary>Prólogo do livro</summary><p>${esc(book.intro)}</p></details>` : ''}
-    <div class="bf-verses" aria-label="Texto bíblico">${book.captions?.[chapter] ? `<p><em>${esc(book.captions[chapter])}</em></p>` : ''}${verses().map(([label,text],i) => `<p class="bf-verse" data-vrow="${i}"><button type="button" class="bf-n" data-verse="${i}" aria-label="Selecionar versículo ${esc(label)}">${esc(label)}</button>${esc(text)}</p>`).join('')}</div>
+    <div class="bf-verses" aria-label="Texto bíblico">${book.captions?.[chapter] ? `<p><em>${esc(book.captions[chapter])}</em></p>` : ''}${verses().map(([label,text],i) => `<p class="bf-verse" data-vrow="${i}"><button type="button" class="bf-n" data-verse="${i}" aria-pressed="false" aria-label="Marcar versículo ${esc(label)}">${esc(label)}</button>${esc(tidy(text))}</p>`).join('')}</div>
     <div class="bf-nav">${button(psalm ? 'Salmo anterior':'Capítulo anterior','prev')}${button(psalm ? 'Próximo salmo':'Próximo capítulo','next')}</div>`;
     view('size').value = size;
     const applySize = () => {
@@ -314,10 +419,11 @@ export async function renderBible(root, {psalm=false}={}) {
       if (next) view(id).onclick = () => openChapter(...next,undefined,true);
     }
     $('.bf-verses').onclick = e => {
-      const n = e.target.closest('[data-verse]');
-      if (n) selectVerse(Number(n.dataset.verse));
+      const row = e.target.closest('[data-vrow]');
+      if (row && !String(getSelection())) pick(Number(row.dataset.vrow));
     };
     controls();
+    paintMarks();
   }
   view('chapter').onchange = e => openChapter(book, e.target.value);
   if (!psalm) view('book').onchange = e => openChapter(findBook(books, e.target.value),1);
