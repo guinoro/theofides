@@ -53,3 +53,11 @@ A aplicação estática está em `app/`. Use essa pasta como raiz de publicaçã
 - Pinturas em `app/art/via/`: Giandomenico Tiepolo, igreja de San Polo, Veneza. Fotos de Didier Descouens, CC BY-SA 4.0, Wikimedia Commons, reduzidas para 960 px. O crédito aparece em cada estação e precisa continuar lá.
 - `app/confissao.js` (`#confissao`): cinco passos. As anotações ficam em `privado-theofides.confissao`, fora da cópia de dados, de Continuar e de Recentes, e expiram em 30 dias.
 - Os textos autorais aguardam revisão de um padre ou catequista. Depois da revisão, remova os avisos com a classe `review-note` nos dois arquivos.
+
+## Caminho da Quaresma (em preparação)
+
+- `#quaresma` abre o dia de hoje e `#quaresma/3` abre o terceiro. Textos e datas ficam em `app/quaresma-dias.js`; a tela, em `app/quaresma.js`.
+- Escritos: dias 1 a 7 de 46 (10 a 16/02/2027). Um dia sem texto não aparece no início.
+- Na Quaresma, o dia do caminho é o próximo passo da tela inicial até a pessoa tocar em "Rezei hoje". Em Rezar, ele aparece uma semana antes das Cinzas.
+- Os dias rezados ficam em `theofides.quaresma` e entram na cópia de dados.
+- Os textos precisam da revisão de um padre ou catequista. Depois dela, retire o aviso `review-note`.

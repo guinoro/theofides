@@ -2,6 +2,7 @@ import {startOffline,bindInstallPanel} from './install.js';
 import {sacred} from './art/sacred.js';
 import {groupedMarks,removeMarks} from './marks.js';
 import {icon,esc,readStore,writeStore,savedItems,toggleSaved,isSaved,stopSpeech,toast,haptic,markPrayed,prayedDays,dayStamp,doneToday,markDone,speak,recordedFiles} from './shared.js';
+import {today as lentDay,dayNumber as lentNumber,total as lentTotal} from './quaresma-dias.js';
 const main=document.querySelector('#main');
 const nav=[['hoje','sun','Hoje'],['biblia','book','Bíblia'],['rezar','hands','Rezar'],['salvos','bookmark','Guardados']];
 /* A que aba cada página pertence. O que não está aqui fica em Rezar. */
@@ -35,7 +36,7 @@ const dateKey=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const group=key=>entries.find(x=>x[0]===key);
 const navel=(base,mobile=false)=>nav.map(([url,glyph,label])=>`<a href="#${url}" ${url===base?'aria-current="page"':''}>${icon(glyph,mobile?21:17)}<span>${label}</span></a>`).join('');
-const titles={hoje:'Hoje',rezar:'Rezar',explorar:'Rezar',salvos:'Guardados',ajustes:'Preferências',sobre:'Sobre e fontes',...Object.fromEntries(entries.map(x=>[x[0],x[2]]))};
+const titles={hoje:'Hoje',rezar:'Rezar',explorar:'Rezar',salvos:'Guardados',ajustes:'Preferências',sobre:'Sobre e fontes',quaresma:'Caminho da Quaresma',...Object.fromEntries(entries.map(x=>[x[0],x[2]]))};
 const todayFormat=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'});
 const searchDialog=document.querySelector('#search-dialog'),query=document.querySelector('#search-input');
 let pageTicket=0,searchList=entries.map(e=>[e[2],'#'+e[0],e[4]+' · '+e[3]]).concat(extra),searchLoaded=false,viewDate='',lastFocus='';
@@ -84,9 +85,11 @@ function weekStrip(){
  return `<div class="week" aria-label="Sua semana de oração: ${count} de 7 dias"><ol aria-hidden="true">${cells}</ol><span>${count?count===1?'1 dia de oração nesta semana':count+' dias de oração nesta semana':'Sua semana de oração começa hoje'}</span></div>`;
 }
 const shareImage=(text,ref)=>import('./share-image.js').then(m=>m.openShareImage({text,ref})).catch(()=>toast('O criador de imagens não abriu. Confira sua conexão.'));
+/* O dia do Caminho da Quaresma é o próximo passo até ser rezado; depois, a tela volta a seguir o horário. */
+const lentMoment=l=>({tag:`Caminho da Quaresma, dia ${l.n} de ${lentTotal}`,title:l.title,text:l.rule?(l.n===1?'Hoje é dia de jejum e de abstinência de carne.':'Hoje é dia de abstinência de carne.'):'A Palavra do dia, uma oração curta e um gesto para viver hoje.',href:'#quaresma',go:'Rezar o dia de hoje',art:'./art/verso-deserto.jpg',focus:'56% 30%'});
 /* Início: um próximo passo, três itens do dia e o versículo. Uma jornada (como a Quaresma) pode ocupar o lugar de moment(). */
 function renderHome(container,summary={}){
- const now=new Date(),date=dateKey(now),v=dailyVerse(now,summary),greeting=name().trim(),mo=moment(now,summary.season),done=doneToday();viewDate=date;
+ const now=new Date(),date=dateKey(now),v=dailyVerse(now,summary),greeting=name().trim(),lent=lentDay(now),mo=lent&&!lent.done?lentMoment(lent):moment(now,summary.season),done=doneToday();viewDate=date;
  const savedId='meditacao-'+date;if(summary.colorKey)applyLit(summary.colorKey);
  const saint=summary.saint&&summary.saint!=='Santos do dia'?summary.saint:'Testemunhos de fé';
  const day=[
@@ -94,7 +97,10 @@ function renderHome(container,summary={}){
   ['terco','#tercos/hoje','rosary','Terço','Mistérios '+mysteries[now.getDay()]],
   ['santos','#santos','saint','Santo do dia',saint],
   ['lectio','#lectio','candle','Lectio Divina','Leitura orante guiada']
- ].filter(x=>x[1]!==mo.href).slice(0,3);
+ ].filter(x=>x[1]!==mo.href);
+ if(now.getDay()===5&&lent&&mo.href!=='#via-sacra')day.splice(1,0,['via-sacra','#via-sacra','cross','Via-Sacra','14 estações']);
+ if(lent?.done)day.unshift(['quaresma','#quaresma','leaf','Caminho da Quaresma',`Dia ${lent.n} de ${lentTotal}`]);
+ day.length=Math.min(3,day.length);if(lent?.done)done.add('quaresma');
  container.innerHTML=`<div class="home-intro"><div><h1>${greetingWord(now.getHours())}${greeting?', <em>'+esc(greeting)+'</em>':''}.</h1><p class="today-line">${todayFormat.format(now)}</p></div>${summary.season?`<a class="lit-chip" href="#liturgia/${date}" title="Abrir o calendário litúrgico"><i></i>${esc(summary.season)}</a>`:''}</div>
  <div class="home-grid"><article class="next-step"><span class="next-art" style="--focus:${mo.focus}">${artImg(mo.art||spareArt)}</span><div class="next-copy"><span class="next-tag">${esc(mo.tag)}</span><h2>${esc(mo.title)}</h2><p>${esc(mo.text)}</p><a class="next-btn" href="${mo.href}">${esc(mo.go)}</a></div></article>
  <section class="home-day" aria-label="Para hoje"><div class="day-list">${day.map(([k,href,g,t,d])=>listRow(href,g,t,d,done.has(k))).join('')}${continueRow(day.map(x=>x[1]).concat(mo.href))}</div>${weekStrip()}</section>
@@ -108,6 +114,8 @@ function bindCandle(container){
   const card=form.closest('.now-card');const tmp=document.createElement('div');tmp.innerHTML=candleCard();const fresh=tmp.firstElementChild;fresh.querySelector('.candle').classList.remove('lit');card.replaceWith(fresh);requestAnimationFrame(()=>requestAnimationFrame(()=>fresh.querySelector('.candle').classList.add('lit')));toast('Vela acesa. Ela arde por 24 horas.')};
 }
 function intro(kicker,title,desc=''){return `<header class="page-intro"><h1>${esc(title)}</h1>${desc?`<p>${esc(desc)}</p>`:''}</header>`}
+/* Aparece em Rezar uma semana antes das Cinzas e enquanto houver dia escrito. */
+const lentNearby=()=>{const n=lentNumber();return Boolean(lentDay())||(n<=0&&n>-7)};
 function renderPray(root){
  const now=new Date(),tiles=[
   ['tercos/hoje','Terço','Mistérios '+mysteries[now.getDay()],dayArt(now),'50% 30%'],
@@ -115,7 +123,7 @@ function renderPray(root){
   ['confissao','Confissão','Para voltar com calma','./art/verso-prodigo.jpg','30% 28%'],
   ['novenas','Novenas','Nove dias de oração',sacred['novena-sao-jose']?.src,'50% 20%']];
  const list=(title,keys)=>`<section class="pray-list"><h2>${title}</h2><div class="day-list">${keys.map(k=>{if(Array.isArray(k))return listRow(...k);const e=group(k);return listRow('#'+k,e[1],e[2],e[3])}).join('')}</div></section>`;
- root.innerHTML=intro('','Rezar')+`<div class="pray-tiles">${tiles.map(([href,t,d,src,focus])=>`<a class="pray-tile" href="#${href}" style="--focus:${focus}">${artImg(src||spareArt)}<span><strong>${t}</strong><small>${d}</small></span></a>`).join('')}</div>${candleCard()}<div class="pray-lists">${list('Orar com a Palavra',['oracoes',['#tercos/misericordia','rosary','Terço da Misericórdia','Para as três da tarde'],'lectio','salmos','liturgia'])}${list('Aprender e escutar',[['#formacao/exame','moon','Exame de consciência','Cinco passos para o fim do dia'],'formacao','santos','musicas','videos'])}</div>`;
+ root.innerHTML=intro('','Rezar')+`<div class="pray-tiles">${tiles.map(([href,t,d,src,focus])=>`<a class="pray-tile" href="#${href}" style="--focus:${focus}">${artImg(src||spareArt)}<span><strong>${t}</strong><small>${d}</small></span></a>`).join('')}</div>${candleCard()}<div class="pray-lists">${list('Orar com a Palavra',[...(lentNearby()?[['#quaresma','leaf','Caminho da Quaresma','Um dia de cada vez até a Páscoa']]:[]),'oracoes',['#tercos/misericordia','rosary','Terço da Misericórdia','Para as três da tarde'],'lectio','salmos','liturgia'])}${list('Aprender e escutar',[['#formacao/exame','moon','Exame de consciência','Cinco passos para o fim do dia'],'formacao','santos','musicas','videos'])}</div>`;
  bindCandle(root);
 }
 function renderSaved(root){
@@ -203,6 +211,7 @@ async function render(){
  else if(['tercos','oracoes','novenas','lectio'].includes(base))await (await import('./prayer.js')).renderPrayer(host,base,slug);
  else if(['musicas','videos'].includes(base))await (await import('./media.js')).renderMedia(host,base,slug);
  else if(base==='via-sacra')(await import('./viasacra.js')).renderViaSacra(host);
+ else if(base==='quaresma')(await import('./quaresma.js')).renderQuaresma(host,slug);
  else if(base==='confissao')(await import('./confissao.js')).renderConfession(host);
  else if(base==='formacao')await (await import('./formation.js')).renderFormation(host,slug);
  else{host.innerHTML=intro('Navegação','Página não encontrada')+'<a class="btn" href="#hoje">Voltar ao início</a>';return}
