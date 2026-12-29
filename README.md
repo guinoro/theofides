@@ -38,3 +38,11 @@ A aplicação estática está em `app/`. Use essa pasta como raiz de publicaçã
 - `app/share-image.js` desenha a imagem no próprio aparelho (Stories 1080×1920 ou quadrada 1080×1080) e abre o menu de compartilhar. Sem esse menu, oferece o download.
 - Fundos: Rembrandt e Kramskoi (domínio público, Wikimedia Commons, em `app/art/verso-*.jpg`), pergaminho e noite. O versículo do dia usa o mesmo criador.
 - O endereço que sai na imagem está na constante `site`, em `share-image.js`.
+
+## Início e navegação (29/12/2026)
+
+- Quatro abas: Hoje, Bíblia, Rezar e Guardados. `tabOf`, em `app/app.js`, diz a que aba cada página pertence. Links antigos para `#explorar` abrem Rezar; Guardados continua em `#salvos`.
+- Hoje mostra um próximo passo conforme a hora (`moment()`), três itens do dia, a semana de oração e o versículo. Uma jornada pode ocupar o lugar de `moment()`.
+- `theofides.done` guarda o que foi feito hoje. Liturgia, santo e Lectio contam ao abrir; o terço, só ao terminar.
+- A vela de intenção fica em Rezar.
+- `app/art/inicio-manha.jpg`: O Sermão da Montanha, de Carl Bloch (domínio público, Wikimedia Commons).

@@ -283,7 +283,7 @@ export async function renderBible(root, {psalm=false}={}) {
       const save = dialog.returnValue === 'save';
       dialog.remove();
       if (!save || !updateMarks([first], {n:text})) return;
-      toast(text ? 'Nota guardada em Salvos.' : 'Nota removida.');
+      toast(text ? 'Nota guardada.' : 'Nota removida.');
       if (active()) { paintMarks(); paintSheet(); }
     });
     dialog.showModal();

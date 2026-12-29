@@ -39,7 +39,7 @@ export function isSaved(id){return savedItems().some(v=>v.id===id)}
 export function toggleSaved(id,title,href){
  const items=savedItems(),present=items.some(v=>v.id===id);
  if(!writeStore('theofides.saved',present?items.filter(v=>v.id!==id):[{id,title,href,when:Date.now()},...items]))return present;
- toast(present?'Removido dos salvos.':'Guardado em Salvos.');return !present;
+ toast(present?'Removido dos guardados.':'Guardado.');return !present;
 }
 let toastTimer;
 export function toast(msg){const box=document.getElementById('toast');if(!box)return;box.textContent=msg;box.hidden=false;clearTimeout(toastTimer);requestAnimationFrame(()=>requestAnimationFrame(()=>box.classList.add('show')));toastTimer=setTimeout(()=>{box.classList.remove('show');toastTimer=setTimeout(()=>box.hidden=true,450)},3200)}
@@ -48,6 +48,9 @@ export const haptic=(ms=8)=>{try{if(readStore('theofides.haptics',true))navigato
 export const dayStamp=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 export function markPrayed(){const days=readStore('theofides.days',[]);const list=Array.isArray(days)?days:[];const today=dayStamp();if(!list.includes(today)){list.unshift(today);writeStore('theofides.days',list.slice(0,400))}}
 export function prayedDays(){const d=readStore('theofides.days',[]);return new Set(Array.isArray(d)?d:[])}
+/* O que já foi feito hoje, para os itens da tela inicial. */
+export function doneToday(){const d=readStore('theofides.done',{});return new Set(d&&d.day===dayStamp()&&Array.isArray(d.list)?d.list:[])}
+export function markDone(key){const list=doneToday();if(list.has(key))return;list.add(key);writeStore('theofides.done',{day:dayStamp(),list:[...list]})}
 let speechTicket=0, activeUtterance, activeAudio, player;
 /* Narração: primeiro a voz gravada (ElevenLabs, pt-BR); se não houver gravação para o texto, a melhor voz do aparelho. */
 export const textKey=s=>{let h=5381;s=String(s).replace(/\s+/g,' ').trim();for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)};

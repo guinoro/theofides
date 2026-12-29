@@ -1,9 +1,12 @@
 import {startOffline,bindInstallPanel} from './install.js';
 import {sacred} from './art/sacred.js';
 import {groupedMarks,removeMarks} from './marks.js';
-import {icon,esc,readStore,writeStore,savedItems,toggleSaved,isSaved,stopSpeech,toast,haptic,markPrayed,prayedDays,dayStamp,speak,recordedFiles} from './shared.js';
+import {icon,esc,readStore,writeStore,savedItems,toggleSaved,isSaved,stopSpeech,toast,haptic,markPrayed,prayedDays,dayStamp,doneToday,markDone,speak,recordedFiles} from './shared.js';
 const main=document.querySelector('#main');
-const nav=[['hoje','sun','Hoje'],['explorar','compass','Explorar'],['salvos','bookmark','Salvos']];
+const nav=[['hoje','sun','Hoje'],['biblia','book','Bíblia'],['rezar','hands','Rezar'],['salvos','bookmark','Guardados']];
+/* A que aba cada página pertence. O que não está aqui fica em Rezar. */
+const tabOf={hoje:'hoje',abertura:'hoje',liturgia:'hoje',santos:'hoje',ajustes:'hoje',sobre:'hoje',biblia:'biblia',salmos:'biblia',salvos:'salvos',caderno:'salvos'};
+const tabFor=base=>tabOf[base]||'rezar';
 const entries=[
  ['liturgia','book','Liturgia diária','Leituras da Missa','Palavra','green'],
  ['biblia','headphones','Bíblia narrada','73 livros para ler e ouvir','Palavra','green'],
@@ -18,12 +21,7 @@ const entries=[
  ['formacao','cross','Formação','Missa, Catecismo e Liturgia das Horas','Formação','gold'],
  ['caderno','journal','Diário espiritual','Guarde suas intenções e reflexões','Pessoal','wine']
 ];
-const homeQuick=['biblia','tercos','oracoes','novenas','santos','salmos'];
-const collections=[
- ['tercos/hoje','rosary','TERÇO GUIADO','Mistérios do dia','Rezar o terço','rosary'],
- ['biblia','bible','LEITURA ACOMPANHADA','Bíblia narrada','Ouvir e acompanhar','headphones'],
- ['novenas/aparecida','lilies','NOVENA','Nossa Senhora Aparecida','Começar a novena','candle']
-];
+const mysteries=['gloriosos','gozosos','dolorosos','gloriosos','luminosos','dolorosos','gozosos'];
 const extra=[
  ['Pai-Nosso','#oracoes/pai-nosso','Oração'],['Ângelus','#oracoes/angelus','Oração'],['Ave-Maria','#oracoes/ave-maria','Oração'],['Terço da Misericórdia','#tercos/misericordia','Terço'],
  ['Novena a São José','#novenas/sao-jose','Novena'],['Novena ao Espírito Santo','#novenas/espirito-santo','Novena'],['Novena de Santa Teresinha','#novenas/santa-teresinha','Novena'],
@@ -35,12 +33,15 @@ const dateKey=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const group=key=>entries.find(x=>x[0]===key);
 const navel=(base,mobile=false)=>nav.map(([url,glyph,label])=>`<a href="#${url}" ${url===base?'aria-current="page"':''}>${icon(glyph,mobile?21:17)}<span>${label}</span></a>`).join('');
-const titles={hoje:'Hoje',explorar:'Explorar',salvos:'Salvos',ajustes:'Preferências',sobre:'Sobre e fontes',...Object.fromEntries(entries.map(x=>[x[0],x[2]]))};
+const titles={hoje:'Hoje',rezar:'Rezar',explorar:'Rezar',salvos:'Guardados',ajustes:'Preferências',sobre:'Sobre e fontes',...Object.fromEntries(entries.map(x=>[x[0],x[2]]))};
 const todayFormat=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'});
 const searchDialog=document.querySelector('#search-dialog'),query=document.querySelector('#search-input');
 let pageTicket=0,searchList=entries.map(e=>[e[2],'#'+e[0],e[4]+' · '+e[3]]).concat(extra),searchLoaded=false,viewDate='',lastFocus='';
-function sectionHeading(title,href='',label=''){return `<div class="section-heading"><h2>${title}</h2>${href?`<a class="text-link" href="${href}">${label}${icon('chevron',15)}</a>`:''}</div>`}
-function tile(item,quick=false){const [url,glyph,title,desc,,tone]=item;return `<a class="${quick?'quick-card':'library-card'}" href="#${url}"><span class="tile-icon tone-${tone}">${icon(glyph,quick?26:24)}</span><span><strong>${title}</strong>${quick?'':`<small>${desc}</small>`}</span>${quick?'':icon('chevron',16)}</a>`}
+const listRow=(href,glyph,title,desc,done=false)=>`<a class="day-row${done?' done':''}" href="${esc(href)}"><span class="day-icon">${icon(done?'check':glyph,20)}</span><span class="day-copy"><strong>${esc(title)}</strong>${desc?`<small>${esc(desc)}</small>`:''}${done?'<span class="sr-only">Feito hoje</span>':''}</span>${icon('chevron',16)}</a>`;
+/* Obras em domínio público do Commons, com uma pintura local para quando não houver conexão. */
+const spareArt='./art/verso-deserto.jpg';
+const artImg=(src,alt='')=>`<img src="${esc(src)}" alt="${esc(alt)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${spareArt}'">`;
+const dayArt=now=>sacred[mysteries[now.getDay()]+'-1']?.src||spareArt;
 function botanical(){let leaves='';for(let i=0;i<7;i++){let x=i*10,y=-i*9;leaves+=`<path d="M${x} ${y}q-13 -3 -16 -20 15 5 16 20m3 -3q15 3 22 -10-15 -2-22 10"/>`}return `<svg class="botanical" aria-hidden="true" viewBox="0 0 115 110"><g transform="translate(21 95)" stroke="currentColor" stroke-width="1" fill="none"><path d="M-12 13Q20 -12 72 -68"/>${leaves}</g></svg>`}
 function dailyVerse(today,summary){
  if(summary?.verse&&summary?.verseRef){return {line:summary.verse,ref:summary.verseRef,link:'#liturgia/'+dateKey(today)}}
@@ -53,20 +54,20 @@ function applyLit(key){const c=litColors[key]||litColors.green;document.document
 const greetingWord=h=>h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
 function moment(now=new Date()){
  const h=now.getHours(),clock=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(now);
- const groups=['Gloriosos','Gozosos','Dolorosos','Gloriosos','Luminosos','Dolorosos','Gozosos'];
- if(h>=5&&h<11)return {tag:clock+' · Manhã',title:'Oferecimento da manhã',text:'Entregue a Deus o dia que começa, antes das primeiras tarefas.',href:'#oracoes/oferecimento-da-manha',go:'Rezar agora',glyph:'sun'};
- if(h>=11&&h<14)return {tag:clock+' · Meio-dia',title:'Ângelus',text:'Ao meio-dia, a Igreja para e recorda a Anunciação do Senhor a Maria.',href:'#oracoes/angelus',go:'Rezar o Ângelus',glyph:'bell'};
- if(h>=14&&h<17)return {tag:clock+' · Hora da Misericórdia',title:'Terço da Misericórdia',text:'Às três da tarde, a Igreja recorda a morte de Jesus na cruz.',href:'#tercos/misericordia',go:'Rezar o terço',glyph:'rosary'};
- if(h>=17&&h<20)return {tag:clock+(h<18?' · Fim da tarde':' · Começo da noite'),title:'Mistérios '+groups[now.getDay()].toLowerCase(),text:'Reze o terço do dia, conta a conta, no seu ritmo.',href:'#tercos/hoje',go:'Começar o terço',glyph:'rosary'};
- return {tag:clock+' · Noite',title:'Exame de consciência',text:'Releia o dia diante de Deus em cinco passos, antes de descansar.',href:'#formacao/exame',go:'Fazer o exame',glyph:'moon'};
+ if(h>=5&&h<11)return {tag:clock+' · Manhã',title:'Oferecimento da manhã',text:'Entregue a Deus o dia que começa, antes das primeiras tarefas.',href:'#oracoes/oferecimento-da-manha',go:'Rezar agora',art:'./art/inicio-manha.jpg',focus:'50% 25%'};
+ if(h>=11&&h<14)return {tag:clock+' · Meio-dia',title:'Ângelus',text:'Ao meio-dia, a Igreja para e recorda a Anunciação do Senhor a Maria.',href:'#oracoes/angelus',go:'Rezar o Ângelus',art:sacred['gozosos-1']?.src,focus:'60% 40%'};
+ if(h>=14&&h<17)return {tag:clock+' · Hora da Misericórdia',title:'Terço da Misericórdia',text:'Às três da tarde, a Igreja recorda a morte de Jesus na cruz.',href:'#tercos/misericordia',go:'Rezar o terço',art:'./art/verso-prodigo.jpg',focus:'30% 30%'};
+ if(h>=17&&h<20)return {tag:clock+(h<18?' · Fim da tarde':' · Começo da noite'),title:'Mistérios '+mysteries[now.getDay()],text:'Reze o terço do dia, conta a conta, no seu ritmo.',href:'#tercos/hoje',go:'Começar o terço',art:dayArt(now),focus:'50% 30%'};
+ return {tag:clock+' · Noite',title:'Exame de consciência',text:'Releia o dia diante de Deus em cinco passos, antes de descansar.',href:'#formacao/exame',go:'Fazer o exame',art:spareArt,focus:'56% 30%'};
 }
 const ago=ms=>{const m=Math.round(ms/60000);if(m<2)return 'agora há pouco';if(m<60)return 'há '+m+' min';const h=Math.round(m/60);if(h<24)return 'há '+h+' h';const d=Math.round(h/24);return d===1?'ontem':'há '+d+' dias'};
-function continueCard(){
+/* Retomar a última página, quando ela não é um dos itens do dia. */
+function continueRow(skip){
  const last=readStore('theofides.last',null);
- if(!last||typeof last.href!=='string'||!/^#[\w/-]+$/.test(last.href))return `<a class="now-card" href="#biblia/JHN/1/1"><h3>Evangelho de João</h3><span class="now-tag">${icon('headphones',15)} Para começar</span><p>Leia ou ouça o primeiro capítulo, versículo por versículo.</p><span class="go">Abrir a Bíblia ${icon('chevron',14)}</span></a>`;
- let bar='';const m=last.href.match(/^#tercos\/(\w+)/);
- if(m){const slug=m[1]==='hoje'?['gloriosos','gozosos','dolorosos','gloriosos','luminosos','dolorosos','gozosos'][new Date().getDay()]:m[1];const pos=Number(readStore('theofides.devocao.terco.'+slug,0))||0,total=slug==='misericordia'?63:74;if(pos>0&&pos<total)bar=`<div class="progress-line" aria-hidden="true"><i style="width:${Math.round(pos/total*100)}%"></i></div><small class="muted">${Math.round(pos/total*100)}% rezado</small>`}
- return `<a class="now-card" href="${esc(last.href)}"><h3>${esc(last.title||'Última leitura')}</h3><span class="now-tag">${icon('repeat',15)} Continuar · ${esc(ago(Date.now()-(Number(last.when)||Date.now())))}</span><p>${esc(last.section||'Volte ao ponto em que parou.')}</p>${bar}<span class="go">Retomar ${icon('chevron',14)}</span></a>`;
+ if(!last||typeof last.href!=='string'||!/^#[\w/-]+$/.test(last.href)||Date.now()-(Number(last.when)||0)>7*864e5||skip.some(h=>last.href===h||last.href.startsWith(h+'/')))return '';
+ let part='';const m=last.href.match(/^#tercos\/(\w+)/);
+ if(m){const slug=m[1]==='hoje'?mysteries[new Date().getDay()]:m[1],pos=Number(readStore('theofides.devocao.terco.'+slug,0))||0,total=slug==='misericordia'?63:74;if(pos>0&&pos<total)part=', '+Math.round(pos/total*100)+'% rezado'}
+ return listRow(last.href,'repeat',last.title||'Última leitura','Continuar de onde parou'+part);
 }
 function activeCandle(){const list=readStore('theofides.candles',[]);return (Array.isArray(list)?list:[]).find(c=>Date.now()-c.lit<864e5)}
 function candleCard(){
@@ -79,40 +80,49 @@ function weekStrip(){
  for(let i=0;i<7;i++){const d=new Date(start);d.setDate(start.getDate()+i);const k=dayStamp(d),on=days.has(k),today=k===dayStamp(now);if(on)count++;cells+=`<li class="${on?'on ':''}${today?'today':''}" title="${on?'Você rezou neste dia':''}"><b></b>${names[i]}</li>`}
  return `<div class="week" aria-label="Sua semana de oração: ${count} de 7 dias"><ol aria-hidden="true">${cells}</ol><span>${count?count===1?'1 dia de oração nesta semana':count+' dias de oração nesta semana':'Sua semana de oração começa hoje'}</span></div>`;
 }
-/* Nos cartões da oração, obras reais do Commons: o mistério do dia e a imagem de Aparecida. */
-function realArt(route,img,now){const groups=['gloriosos','gozosos','dolorosos','gloriosos','luminosos','dolorosos','gozosos'];const key=route==='tercos/hoje'?groups[now.getDay()]+'-1':route.startsWith('novenas/')?'novena-'+route.split('/')[1]:'';return sacred[key]?.src||'./art/'+img+'.webp'}
 const shareImage=(text,ref)=>import('./share-image.js').then(m=>m.openShareImage({text,ref})).catch(()=>toast('O criador de imagens não abriu. Confira sua conexão.'));
+/* Início: um próximo passo, três itens do dia e o versículo. Uma jornada (como a Quaresma) pode ocupar o lugar de moment(). */
 function renderHome(container,summary={}){
- const now=new Date(),date=dateKey(now),v=dailyVerse(now,summary),greeting=name().trim(),mo=moment(now);viewDate=date;
+ const now=new Date(),date=dateKey(now),v=dailyVerse(now,summary),greeting=name().trim(),mo=moment(now),done=doneToday();viewDate=date;
  const savedId='meditacao-'+date;if(summary.colorKey)applyLit(summary.colorKey);
- const lit=summary.season?`<span class="lit-chip" title="Cor litúrgica do dia"><i></i>${esc(summary.season)}${summary.color?' · '+esc(summary.color):''}</span>`:'';
- container.innerHTML=`<div class="home-intro"><div><h1>${greetingWord(now.getHours())}${greeting?', <em>'+esc(greeting)+'</em>':''}.</h1><p class="today-line">${todayFormat.format(now)}</p>${weekStrip()}</div><div class="intro-side">${lit}<a class="calendar-link" href="#liturgia/${date}">${icon('calendar',17)} Calendário</a></div></div>
- <div class="lead-grid"><article class="hero-card"><div class="hero-art" aria-hidden="true"></div><div class="hero-copy"><h2>Liturgia diária</h2><p>${esc(summary.celebration||'Leituras, salmo e Evangelho da Missa de hoje.')}</p>${summary.gospel?`<span class="gospel">${icon('book',16)} Evangelho · ${esc(summary.gospel)}</span>`:''}<div class="hero-actions"><a class="hero-btn" href="#liturgia">${icon('book',18)} Acompanhar liturgia</a><a class="hero-btn ghost" href="#santos">${icon('saint',18)} ${esc(summary.saint&&summary.saint!=='Santos do dia'?summary.saint:'Santo do dia')}</a></div></div></article>
- <article class="verse-card"><div class="verse-top"><span class="verse-label">${icon('sparkle',15)} Versículo do dia</span><div class="verse-actions"><button id="share-verse" class="verse-save" title="Criar imagem do versículo" aria-label="Criar imagem do versículo">${icon('image',18)}</button><button id="save-verse" class="verse-save ${isSaved(savedId)?'marked':''}" title="Salvar versículo" aria-label="Salvar versículo" aria-pressed="${isSaved(savedId)}">${icon('bookmark',18)}</button></div></div><span class="quote-glyph" aria-hidden="true">“</span><blockquote>${esc(v.line)}</blockquote><a class="verse-ref" href="${v.link}"><i></i>${esc(v.ref)}</a>${botanical()}</article></div>
- <div class="now-grid"><a class="now-card now-moment" href="${mo.href}"><span class="sun" aria-hidden="true"></span><h3>${esc(mo.title)}</h3><span class="now-tag">${icon(mo.glyph,15)} ${esc(mo.tag)}</span><p>${esc(mo.text)}</p><span class="go">${esc(mo.go)} ${icon('chevron',14)}</span></a>${continueCard()}${candleCard()}</div>
- <section class="home-section">${sectionHeading('Acesso rápido','#explorar','Ver biblioteca')}<div class="quick-grid">${homeQuick.map(k=>tile(group(k),true)).join('')}</div></section>
- <section class="home-section featured">${sectionHeading('Para sua oração')}<div class="feature-grid">${collections.map(([route,img,cat,heading,action,ico])=>(heading==='Mistérios do dia'&&(heading='Mistérios '+['gloriosos','gozosos','dolorosos','gloriosos','luminosos','dolorosos','gozosos'][now.getDay()]),0)||`<a class="feature-card" href="#${route}"><div class="feature-image"><img loading="lazy" src="${realArt(route,img,now)}" alt="" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='./art/${img}.webp'"><span class="media-badge">${icon(ico,15)}</span></div><div class="feature-copy"><h3>${heading}</h3><span class="feature-cat">${cat.charAt(0)+cat.slice(1).toLowerCase()}</span><span class="feature-action">${action} ${icon('chevron',14)}</span></div></a>`).join('')}</div></section>
- <section class="home-section listen">${sectionHeading('Escutar e contemplar')}<div class="library-grid">${['musicas','videos','lectio','formacao','caderno'].map(k=>tile(group(k))).join('')}</div></section>`;
+ const saint=summary.saint&&summary.saint!=='Santos do dia'?summary.saint:'Testemunhos de fé';
+ const day=[
+  ['liturgia','#liturgia','book','Liturgia de hoje',summary.gospel?'Evangelho: '+summary.gospel:'Leituras, salmo e Evangelho'],
+  ['terco','#tercos/hoje','rosary','Terço','Mistérios '+mysteries[now.getDay()]],
+  ['santos','#santos','saint','Santo do dia',saint],
+  ['lectio','#lectio','candle','Lectio Divina','Leitura orante guiada']
+ ].filter(x=>x[1]!==mo.href).slice(0,3);
+ container.innerHTML=`<div class="home-intro"><div><h1>${greetingWord(now.getHours())}${greeting?', <em>'+esc(greeting)+'</em>':''}.</h1><p class="today-line">${todayFormat.format(now)}</p></div>${summary.season?`<a class="lit-chip" href="#liturgia/${date}" title="Abrir o calendário litúrgico"><i></i>${esc(summary.season)}</a>`:''}</div>
+ <div class="home-grid"><article class="next-step"><span class="next-art" style="--focus:${mo.focus}">${artImg(mo.art||spareArt)}</span><div class="next-copy"><span class="next-tag">${esc(mo.tag)}</span><h2>${esc(mo.title)}</h2><p>${esc(mo.text)}</p><a class="next-btn" href="${mo.href}">${esc(mo.go)}</a></div></article>
+ <section class="home-day" aria-label="Para hoje"><div class="day-list">${day.map(([k,href,g,t,d])=>listRow(href,g,t,d,done.has(k))).join('')}${continueRow(day.map(x=>x[1]).concat(mo.href))}</div>${weekStrip()}</section>
+ <article class="verse-card"><div class="verse-top"><h2 class="verse-label">Versículo do dia</h2><div class="verse-actions"><button id="share-verse" class="verse-save" title="Criar imagem do versículo" aria-label="Criar imagem do versículo">${icon('image',20)}</button><button id="save-verse" class="verse-save ${isSaved(savedId)?'marked':''}" title="Salvar versículo" aria-label="Salvar versículo" aria-pressed="${isSaved(savedId)}">${icon('bookmark',20)}</button></div></div><blockquote>${esc(v.line)}</blockquote><a class="verse-ref" href="${v.link}">${esc(v.ref)}</a>${botanical()}</article></div>`;
  container.querySelector('#save-verse').onclick=e=>{const b=e.currentTarget,fresh=toggleSaved(savedId,v.ref+' · '+v.line,v.link);b.classList.toggle('marked',fresh);b.setAttribute('aria-pressed',String(fresh));b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');haptic()};
  container.querySelector('#share-verse').onclick=()=>shareImage(v.line,v.ref);
- const form=container.querySelector('[data-candle]');
- if(form)form.onsubmit=e=>{e.preventDefault();const text=form.intent.value.trim();const list=readStore('theofides.candles',[]);if(!writeStore('theofides.candles',[{id:Date.now(),lit:Date.now(),text},...(Array.isArray(list)?list:[])].slice(0,30)))return;haptic(20);markPrayed();
+}
+function bindCandle(container){
+ const form=container.querySelector('[data-candle]');if(!form)return;
+ form.onsubmit=e=>{e.preventDefault();const text=form.intent.value.trim();const list=readStore('theofides.candles',[]);if(!writeStore('theofides.candles',[{id:Date.now(),lit:Date.now(),text},...(Array.isArray(list)?list:[])].slice(0,30)))return;haptic(20);markPrayed();
   const card=form.closest('.now-card');const tmp=document.createElement('div');tmp.innerHTML=candleCard();const fresh=tmp.firstElementChild;fresh.querySelector('.candle').classList.remove('lit');card.replaceWith(fresh);requestAnimationFrame(()=>requestAnimationFrame(()=>fresh.querySelector('.candle').classList.add('lit')));toast('Vela acesa. Ela arde por 24 horas.')};
 }
 function intro(kicker,title,desc=''){return `<header class="page-intro"><h1>${esc(title)}</h1>${desc?`<p>${esc(desc)}</p>`:''}</header>`}
-function renderLibrary(root){
- root.innerHTML=intro('Biblioteca','Explorar','Escolha uma leitura, uma devoção ou um momento de escuta.')+`<div class="filter-row" aria-label="Filtrar biblioteca">${['Tudo','Palavra','Oração','Mídia','Formação','Pessoal'].map((c,i)=>`<button class="chip" data-filter="${c}" aria-pressed="${!i}">${c}</button>`).join('')}</div><div class="library-grid" id="library-items"></div>`;
- const draw=filter=>{root.querySelector('#library-items').innerHTML=entries.filter(e=>filter==='Tudo'||e[4]===filter).map(e=>tile(e)).join('');root.querySelectorAll('[data-filter]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===filter))};
- root.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>draw(b.dataset.filter));draw('Tudo');
+function renderPray(root){
+ const now=new Date(),tiles=[
+  ['tercos/hoje','Terço','Mistérios '+mysteries[now.getDay()],dayArt(now),'50% 30%'],
+  ['novenas','Novenas','Nove dias de oração',sacred['novena-sao-jose']?.src,'50% 20%'],
+  ['tercos/misericordia','Misericórdia','Terço das três da tarde','./art/verso-prodigo.jpg','30% 28%'],
+  ['formacao/exame','Exame de consciência','Cinco passos com calma',spareArt,'56% 30%']];
+ const list=(title,keys)=>`<section class="pray-list"><h2>${title}</h2><div class="day-list">${keys.map(k=>{const e=group(k);return listRow('#'+k,e[1],e[2],e[3])}).join('')}</div></section>`;
+ root.innerHTML=intro('','Rezar')+`<div class="pray-tiles">${tiles.map(([href,t,d,src,focus])=>`<a class="pray-tile" href="#${href}" style="--focus:${focus}">${artImg(src||spareArt)}<span><strong>${t}</strong><small>${d}</small></span></a>`).join('')}</div>${candleCard()}<div class="pray-lists">${list('Orar com a Palavra',['oracoes','lectio','salmos','liturgia'])}${list('Aprender e escutar',['formacao','santos','musicas','videos'])}</div>`;
+ bindCandle(root);
 }
 function renderSaved(root){
- root.innerHTML=intro('Seu espaço','Salvos','Seus versículos destacados e as páginas que você guardou.')+`<div class="saved-tabs" role="group" aria-label="O que mostrar"><button type="button" class="chip" data-tab="marks">Destaques</button><button type="button" class="chip" data-tab="pages">Páginas</button></div><div class="saved-list"></div><a class="journal-link" href="#caderno">${icon('journal',23)}<span><strong>Diário espiritual</strong><small>Suas intenções e reflexões</small></span>${icon('chevron',17)}</a>`;
+ root.innerHTML=intro('Seu espaço','Guardados','Seus versículos destacados e as páginas que você guardou.')+`<div class="saved-tabs" role="group" aria-label="O que mostrar"><button type="button" class="chip" data-tab="marks">Destaques</button><button type="button" class="chip" data-tab="pages">Páginas</button></div><div class="saved-list"></div><a class="journal-link" href="#caderno">${icon('journal',23)}<span><strong>Diário espiritual</strong><small>Suas intenções e reflexões</small></span>${icon('chevron',17)}</a>`;
  const list=root.querySelector('.saved-list');let tab=groupedMarks().length?'marks':'pages';
  root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw()});
  function drawMarks(){const a=groupedMarks();list.innerHTML=a.length?a.map((m,i)=>`<article class="mk-card" data-mark="${m.color}"><div class="mk-head"><h2><a href="${esc(m.href)}">${esc(m.ref)}</a></h2><button type="button" class="icon-button" data-image="${i}" aria-label="Criar imagem de ${esc(m.ref)}">${icon('image',20)}</button><button type="button" class="icon-button" data-unmark="${i}" aria-label="Remover destaque de ${esc(m.ref)}">${icon('trash',17)}</button></div><p>${esc(m.text)}</p>${m.note?`<p class="mk-note-text">${esc(m.note)}</p>`:''}</article>`).join(''):`<div class="empty panel"><span class="tile-icon tone-gold">${icon('pen',26)}</span><h2>Seus destaques ficam aqui</h2><p>Na Bíblia, toque em um versículo para dar cor, anotar ou criar uma imagem.</p><a class="btn btn-primary" href="#biblia">Abrir a Bíblia</a></div>`;
   list.querySelectorAll('[data-image]').forEach(b=>b.onclick=()=>{const m=a[Number(b.dataset.image)];shareImage(m.text,m.ref)});
   list.querySelectorAll('[data-unmark]').forEach(b=>b.onclick=()=>{const m=a[Number(b.dataset.unmark)];if(m.note&&b.dataset.confirm!=='1'){b.dataset.confirm='1';toast('Este destaque tem uma nota. Toque de novo para remover.');return}if(removeMarks(m.ids)){toast('Destaque removido.');draw()}})}
- function draw(){root.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));if(tab==='marks')return drawMarks();const a=savedItems();list.innerHTML=a.length?a.map((v,i)=>`<div class="saved-row"><a href="${esc(/^#[\w/-]+$/.test(v.href)?v.href:'#explorar')}">${icon('bookmark',18)}<span>${esc(v.title)}</span></a><button type="button" data-remove="${i}" class="icon-button" aria-label="Remover ${esc(v.title)} dos salvos">${icon('trash',16)}</button></div>`).join(''):`<div class="empty panel"><span class="tile-icon tone-gold">${icon('bookmark',26)}</span><h2>Suas páginas salvas ficam aqui</h2><p>Toque no marcador de uma leitura ou oração para guardá-la.</p><a class="btn btn-primary" href="#explorar">Explorar a biblioteca</a></div>`;list.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let v=a[Number(b.dataset.remove)];const row=b.closest('.saved-row');row.classList.add('out');setTimeout(()=>{toggleSaved(v.id,v.title,v.href);draw()},300)})}draw();
+ function draw(){root.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));if(tab==='marks')return drawMarks();const a=savedItems();list.innerHTML=a.length?a.map((v,i)=>`<div class="saved-row"><a href="${esc(/^#[\w/-]+$/.test(v.href)?v.href:'#rezar')}">${icon('bookmark',18)}<span>${esc(v.title)}</span></a><button type="button" data-remove="${i}" class="icon-button" aria-label="Remover ${esc(v.title)} dos guardados">${icon('trash',16)}</button></div>`).join(''):`<div class="empty panel"><span class="tile-icon tone-gold">${icon('bookmark',26)}</span><h2>Suas páginas salvas ficam aqui</h2><p>Toque no marcador de uma leitura ou oração para guardá-la.</p><a class="btn btn-primary" href="#rezar">Escolher uma oração</a></div>`;list.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{let v=a[Number(b.dataset.remove)];const row=b.closest('.saved-row');row.classList.add('out');setTimeout(()=>{toggleSaved(v.id,v.title,v.href);draw()},300)})}draw();
 }
 function renderJournal(root){
  const key='theofides.journal',draftKey='theofides.journalDraft';
@@ -171,24 +181,25 @@ function remember(base,host){
  writeStore('theofides.last',entry);
  const recent=readStore('theofides.recent',[]);writeStore('theofides.recent',[entry,...(Array.isArray(recent)?recent:[]).filter(r=>r.href!==entry.href)].slice(0,6));
  if(base!=='musicas'&&base!=='videos')markPrayed();
+ if(['liturgia','santos','lectio'].includes(base))markDone(base);
 }
-const depthOf=raw=>{const [b,...p]=(raw||'hoje').replace(/^#\/?/,'').split('/');return b==='hoje'||!b?0:['explorar','salvos'].includes(b)?1:2+p.filter(Boolean).length};
+const depthOf=raw=>{const [b,...p]=(raw||'hoje').replace(/^#\/?/,'').split('/');const deep=p.filter(Boolean).length;return b==='hoje'||!b?0:['rezar','explorar','salvos'].includes(b)||(b==='biblia'&&!deep)?1:2+deep};
 let lastDepth=depthOf(location.hash);
 async function render(){
  const id=++pageTicket,raw=location.hash.replace(/^#\/?/,'')||'hoje';if(raw==='main'){history.replaceState(null,'','#hoje');return render()}
- const [base,...parts]=raw.split('/'),slug=parts.join('/'),parent=base==='hoje'||base==='abertura'?'hoje':['salvos','caderno','ajustes'].includes(base)?'salvos':'explorar';
+ const [base,...parts]=raw.split('/'),slug=parts.join('/'),parent=tabFor(base);
  stopSpeech();document.querySelectorAll('audio,video').forEach(e=>e.pause());document.querySelector('.nav-main').innerHTML=navel(parent);document.querySelector('#mobile-nav').innerHTML=navel(parent,true);profileBadge();document.title=(titles[base]||'Página')+' · Theofides';
  const host=document.createElement('div');host.className=base==='hoje'||base==='abertura'?'home-page':'inside-page';if(id>1)host.classList.add('page-enter');main.replaceChildren(host);window.scrollTo({top:0,behavior:'instant'});
- if(base!=='hoje'&&base!=='abertura'){const crumbs=document.createElement('div');crumbs.className='crumbs';crumbs.innerHTML=`<a href="#hoje">Hoje</a> ${icon('chevron',12)} ${base==='explorar'?'':`<a href="#${parent}">${parent==='salvos'?'Meu espaço':'Explorar'}</a> ${icon('chevron',12)}`}<span>${esc(titles[base]||'Página')}</span>`;main.insertBefore(crumbs,host)}
+ if(!['hoje','abertura','rezar','explorar','biblia','salvos'].includes(base)){const crumbs=document.createElement('nav');crumbs.className='crumbs';crumbs.setAttribute('aria-label','Você está em');crumbs.innerHTML=`<a href="#${parent}">${nav.find(n=>n[0]===parent)[2]}</a> ${icon('chevron',12)}<span>${esc(titles[base]||'Página')}</span>`;main.insertBefore(crumbs,host)}
  try{
  if(base==='hoje'||base==='abertura'){const quick=await Promise.race([import('./daily.js'),new Promise(r=>setTimeout(()=>r(null),350))]);if(id!==pageTicket)return;if(quick){renderHome(host,quick.getDaySummary(new Date()));return}renderHome(host);const d=await import('./daily.js');if(id===pageTicket){renderHome(host,d.getDaySummary(new Date()));host.querySelectorAll(':scope>*').forEach(x=>x.style.animation='none')}return}
- if(base==='explorar')return renderLibrary(host);if(base==='salvos')return renderSaved(host);if(base==='caderno')return renderJournal(host);if(base==='ajustes')return renderSettings(host);if(base==='sobre')return renderAbout(host);
+ if(base==='rezar'||base==='explorar')return renderPray(host);if(base==='salvos')return renderSaved(host);if(base==='caderno')return renderJournal(host);if(base==='ajustes')return renderSettings(host);if(base==='sobre')return renderAbout(host);
  if(['liturgia','santos'].includes(base))await (await import('./daily.js')).renderDaily(host,{saint:base==='santos'});
  else if(['biblia','salmos'].includes(base))await (await import('./bible.js')).renderBible(host,{psalm:base==='salmos'});
  else if(['tercos','oracoes','novenas','lectio'].includes(base))await (await import('./prayer.js')).renderPrayer(host,base,slug);
  else if(['musicas','videos'].includes(base))await (await import('./media.js')).renderMedia(host,base,slug);
  else if(base==='formacao')await (await import('./formation.js')).renderFormation(host,slug);
- else{host.innerHTML=intro('Navegação','Página não encontrada')+'<a class="btn" href="#explorar">Abrir biblioteca</a>';return}
+ else{host.innerHTML=intro('Navegação','Página não encontrada')+'<a class="btn" href="#hoje">Voltar ao início</a>';return}
  if(id===pageTicket)setTimeout(()=>{if(id===pageTicket)remember(base,host)},500);
  }catch(err){console.error(err);if(id===pageTicket&&base!=='hoje')host.innerHTML='<div class="panel stack"><h2>Esta página não carregou</h2><p>Confira sua conexão e tente novamente.</p><button class="btn" id="reload-view">Tentar novamente</button></div>';host.querySelector('#reload-view')?.addEventListener('click',render)}
 }

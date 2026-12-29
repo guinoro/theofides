@@ -1,4 +1,4 @@
-import {speak, stopSpeech, toggleSaved, isSaved, esc, haptic, markPrayed, icon} from './shared.js';
+import {speak, stopSpeech, toggleSaved, isSaved, esc, haptic, markPrayed, markDone, icon} from './shared.js';
 import {sacred} from './art/sacred.js';
 /* Obra de arte real (Wikimedia Commons) com crédito; some se não carregar. */
 function art(key,cls=''){const a=sacred[key];if(!a)return '';return '<figure class="art-figure '+cls+'"><img src="'+a.src+'" alt="'+esc(a.title+', '+a.artist)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.f){this.closest(\'figure\').remove()}else{this.dataset.f=1;this.src=\''+a.orig+'\'}"><figcaption>'+esc(a.title)+' · '+esc(a.artist)+' · <a href="'+a.page+'" target="_blank" rel="noopener">'+esc(a.license)+', Wikimedia Commons</a></figcaption></figure>'}
@@ -169,7 +169,7 @@ function rosaries(root,slug){
   const swap=()=>{side.innerHTML=panel();bind();paintBeads();const t=side.querySelector('.ro-text');if(animate&&t)t.classList.add('swap-in');if(pos>=total){visual.classList.add('ro-done');svg.querySelectorAll('[data-node]').forEach((el,i)=>el.style.setProperty('--n',i))}else visual.classList.remove('ro-done')};
   if(animate&&text&&!matchMedia('(prefers-reduced-motion: reduce)').matches){text.classList.add('swap-out');setTimeout(swap,150)}else swap();
  }
- function move(to,force){const next=clamp(to,total);if(next===pos&&!force)return;if(!flow)stopSpeech();pos=next;write(key,pos);haptic(pos>=total?[20,60,20]:seq[pos]&&!seq[pos].bead?14:7);paintBeads();draw(true);if(pos>=total)markPrayed()}
+ function move(to,force){const next=clamp(to,total);if(next===pos&&!force)return;if(!flow)stopSpeech();pos=next;write(key,pos);haptic(pos>=total?[20,60,20]:seq[pos]&&!seq[pos].bead?14:7);paintBeads();draw(true);if(pos>=total){markPrayed();markDone('terco')}}
  visual.addEventListener('click',()=>{if(pos<total)move(pos+1)});
  visual.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();if(pos<total)move(pos+1)}});
  const onKey=e=>{if(!root.isConnected){document.removeEventListener('keydown',onKey);return}if(/input|textarea|select/i.test(e.target.tagName)||e.target.closest?.('dialog')||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'||(e.key===' '&&e.target.tagName!=='BUTTON')){e.preventDefault();if(pos<total)move(pos+1)}else if(e.key==='ArrowLeft'){e.preventDefault();move(pos-1)}};
