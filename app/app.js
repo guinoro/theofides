@@ -12,6 +12,8 @@ const entries=[
  ['biblia','headphones','Bíblia narrada','73 livros para ler e ouvir','Palavra','green'],
  ['tercos','rosary','Terços','Reze conta a conta','Oração','wine'],
  ['oracoes','hands','Orações','Para cada momento','Oração','gold'],
+ ['via-sacra','cross','Via-Sacra','14 estações com arte sacra','Oração','wine'],
+ ['confissao','heart','Volta à confissão','Cinco passos com calma','Oração','clay'],
  ['novenas','candle','Novenas','Nove dias de oração','Oração','clay'],
  ['santos','saint','Santos do dia','Testemunhos de fé','Palavra','sage'],
  ['salmos','scroll','Salmos','Os 150 salmos','Palavra','blue'],
@@ -25,7 +27,7 @@ const mysteries=['gloriosos','gozosos','dolorosos','gloriosos','luminosos','dolo
 const extra=[
  ['Pai-Nosso','#oracoes/pai-nosso','Oração'],['Ângelus','#oracoes/angelus','Oração'],['Ave-Maria','#oracoes/ave-maria','Oração'],['Terço da Misericórdia','#tercos/misericordia','Terço'],
  ['Novena a São José','#novenas/sao-jose','Novena'],['Novena ao Espírito Santo','#novenas/espirito-santo','Novena'],['Novena de Santa Teresinha','#novenas/santa-teresinha','Novena'],
- ['Exame de consciência','#formacao/exame','Formação'],['Liturgia das Horas','#formacao/horas','Formação'],['Guia da Missa','#formacao/missa','Formação'],['Catecismo da Igreja Católica','#formacao/catecismo','Formação'],
+ ['Exame de consciência','#formacao/exame','Formação'],['Como se confessar','#confissao','Oração'],['Liturgia das Horas','#formacao/horas','Formação'],['Guia da Missa','#formacao/missa','Formação'],['Catecismo da Igreja Católica','#formacao/catecismo','Formação'],
  ['Salmo 23 · O bom pastor','#salmos/23','Salmos'],['Evangelho de João','#biblia/JHN/1/1','Bíblia'],['Novena a Nossa Senhora Aparecida','#novenas/aparecida','Novena']
 ];
 const name=()=>{const n=readStore('theofides.name','');return typeof n==='string'?n:''};
@@ -52,10 +54,11 @@ function dailyVerse(today,summary){
 const litColors={green:['#3f6b4a','#9ccf9f'],white:['#b8964f','#f6eccf'],violet:['#6e4a7e','#c9a6d8'],red:['#a33b3b','#f0a0a0'],rose:['#c27a8e','#f2bfcc'],gold:['#b8934a','#f0d699'],black:['#3a3a36','#bbb']};
 function applyLit(key){const c=litColors[key]||litColors.green;document.documentElement.style.setProperty('--lit',c[0]);document.documentElement.style.setProperty('--lit-dot',c[1])}
 const greetingWord=h=>h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
-function moment(now=new Date()){
+function moment(now=new Date(),season=''){
  const h=now.getHours(),clock=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(now);
  if(h>=5&&h<11)return {tag:clock+' · Manhã',title:'Oferecimento da manhã',text:'Entregue a Deus o dia que começa, antes das primeiras tarefas.',href:'#oracoes/oferecimento-da-manha',go:'Rezar agora',art:'./art/inicio-manha.jpg',focus:'50% 25%'};
  if(h>=11&&h<14)return {tag:clock+' · Meio-dia',title:'Ângelus',text:'Ao meio-dia, a Igreja para e recorda a Anunciação do Senhor a Maria.',href:'#oracoes/angelus',go:'Rezar o Ângelus',art:sacred['gozosos-1']?.src,focus:'60% 40%'};
+ if(season==='Quaresma'&&now.getDay()===5&&h>=14&&h<20)return {tag:clock+' · Sexta-feira da Quaresma',title:'Via-Sacra',text:'Acompanhe Jesus no caminho da cruz, em 14 estações.',href:'#via-sacra',go:'Começar a Via-Sacra',art:'./art/via/05.webp',focus:'65% 45%'};
  if(h>=14&&h<17)return {tag:clock+' · Hora da Misericórdia',title:'Terço da Misericórdia',text:'Às três da tarde, a Igreja recorda a morte de Jesus na cruz.',href:'#tercos/misericordia',go:'Rezar o terço',art:'./art/verso-prodigo.jpg',focus:'30% 30%'};
  if(h>=17&&h<20)return {tag:clock+(h<18?' · Fim da tarde':' · Começo da noite'),title:'Mistérios '+mysteries[now.getDay()],text:'Reze o terço do dia, conta a conta, no seu ritmo.',href:'#tercos/hoje',go:'Começar o terço',art:dayArt(now),focus:'50% 30%'};
  return {tag:clock+' · Noite',title:'Exame de consciência',text:'Releia o dia diante de Deus em cinco passos, antes de descansar.',href:'#formacao/exame',go:'Fazer o exame',art:spareArt,focus:'56% 30%'};
@@ -83,7 +86,7 @@ function weekStrip(){
 const shareImage=(text,ref)=>import('./share-image.js').then(m=>m.openShareImage({text,ref})).catch(()=>toast('O criador de imagens não abriu. Confira sua conexão.'));
 /* Início: um próximo passo, três itens do dia e o versículo. Uma jornada (como a Quaresma) pode ocupar o lugar de moment(). */
 function renderHome(container,summary={}){
- const now=new Date(),date=dateKey(now),v=dailyVerse(now,summary),greeting=name().trim(),mo=moment(now),done=doneToday();viewDate=date;
+ const now=new Date(),date=dateKey(now),v=dailyVerse(now,summary),greeting=name().trim(),mo=moment(now,summary.season),done=doneToday();viewDate=date;
  const savedId='meditacao-'+date;if(summary.colorKey)applyLit(summary.colorKey);
  const saint=summary.saint&&summary.saint!=='Santos do dia'?summary.saint:'Testemunhos de fé';
  const day=[
@@ -108,11 +111,11 @@ function intro(kicker,title,desc=''){return `<header class="page-intro"><h1>${es
 function renderPray(root){
  const now=new Date(),tiles=[
   ['tercos/hoje','Terço','Mistérios '+mysteries[now.getDay()],dayArt(now),'50% 30%'],
-  ['novenas','Novenas','Nove dias de oração',sacred['novena-sao-jose']?.src,'50% 20%'],
-  ['tercos/misericordia','Misericórdia','Terço das três da tarde','./art/verso-prodigo.jpg','30% 28%'],
-  ['formacao/exame','Exame de consciência','Cinco passos com calma',spareArt,'56% 30%']];
- const list=(title,keys)=>`<section class="pray-list"><h2>${title}</h2><div class="day-list">${keys.map(k=>{const e=group(k);return listRow('#'+k,e[1],e[2],e[3])}).join('')}</div></section>`;
- root.innerHTML=intro('','Rezar')+`<div class="pray-tiles">${tiles.map(([href,t,d,src,focus])=>`<a class="pray-tile" href="#${href}" style="--focus:${focus}">${artImg(src||spareArt)}<span><strong>${t}</strong><small>${d}</small></span></a>`).join('')}</div>${candleCard()}<div class="pray-lists">${list('Orar com a Palavra',['oracoes','lectio','salmos','liturgia'])}${list('Aprender e escutar',['formacao','santos','musicas','videos'])}</div>`;
+  ['via-sacra','Via-Sacra','14 estações','./art/via/05.webp','70% 45%'],
+  ['confissao','Confissão','Para voltar com calma','./art/verso-prodigo.jpg','30% 28%'],
+  ['novenas','Novenas','Nove dias de oração',sacred['novena-sao-jose']?.src,'50% 20%']];
+ const list=(title,keys)=>`<section class="pray-list"><h2>${title}</h2><div class="day-list">${keys.map(k=>{if(Array.isArray(k))return listRow(...k);const e=group(k);return listRow('#'+k,e[1],e[2],e[3])}).join('')}</div></section>`;
+ root.innerHTML=intro('','Rezar')+`<div class="pray-tiles">${tiles.map(([href,t,d,src,focus])=>`<a class="pray-tile" href="#${href}" style="--focus:${focus}">${artImg(src||spareArt)}<span><strong>${t}</strong><small>${d}</small></span></a>`).join('')}</div>${candleCard()}<div class="pray-lists">${list('Orar com a Palavra',['oracoes',['#tercos/misericordia','rosary','Terço da Misericórdia','Para as três da tarde'],'lectio','salmos','liturgia'])}${list('Aprender e escutar',[['#formacao/exame','moon','Exame de consciência','Cinco passos para o fim do dia'],'formacao','santos','musicas','videos'])}</div>`;
  bindCandle(root);
 }
 function renderSaved(root){
@@ -173,14 +176,15 @@ function renderAbout(root){
  root.innerHTML=intro('Theofides','Sobre e fontes','A Theofides é uma capela digital independente, em português do Brasil.')+`<div class="about-grid"><article class="panel stack"><h2>Fontes de leitura</h2>${sources.map(([t,d,u])=>`<a class="source-item" href="${u}" target="_blank" rel="noopener noreferrer"><strong>${t} ${icon('external',14)}</strong><span>${d}</span></a>`).join('')}</article><article class="panel stack"><h2>Sobre o conteúdo</h2><p>As referências da Missa seguem o calendário brasileiro indicado na seção de liturgia. Para a proclamação na celebração, consulte o Lecionário aprovado. O leitor bíblico traz uma tradução independente, identificada nos créditos.</p><p>As novenas autorais, as meditações e os instrumentais criados para a capela são identificados em suas páginas. A Bíblia é narrada pela voz em português disponível no aparelho.</p><h3>Seu espaço pessoal</h3><p>Favoritos, anotações e progresso ficam no navegador em que você usa a capela. Limpar os dados do navegador remove esses registros.</p></article></div>`;
 }
 function profileBadge(){const n=name().trim()[0];const b=document.querySelector('#profile');if(n)b.textContent=n.toLocaleUpperCase('pt-BR');else b.innerHTML=icon('sparkle',17)}
-const contentBases=['liturgia','santos','biblia','salmos','tercos','oracoes','novenas','lectio','musicas','videos','formacao'];
+/* A confissão não entra aqui: ela não deve aparecer em Continuar nem em Recentes. */
+const contentBases=['via-sacra','liturgia','santos','biblia','salmos','tercos','oracoes','novenas','lectio','musicas','videos','formacao'];
 function remember(base,host){
  if(!contentBases.includes(base))return;
- const h1=host.querySelector('h1')?.textContent?.trim(),title=(h1&&h1.length<80?h1:titles[base]);
+ const h1=host.querySelector('h1')?.textContent?.trim(),title=(h1&&h1.length<80&&base!=='via-sacra'?h1:titles[base]);
  const entry={href:location.hash||'#'+base,title,section:titles[base],when:Date.now()};
  writeStore('theofides.last',entry);
  const recent=readStore('theofides.recent',[]);writeStore('theofides.recent',[entry,...(Array.isArray(recent)?recent:[]).filter(r=>r.href!==entry.href)].slice(0,6));
- if(base!=='musicas'&&base!=='videos')markPrayed();
+ if(!['musicas','videos','via-sacra'].includes(base))markPrayed();
  if(['liturgia','santos','lectio'].includes(base))markDone(base);
 }
 const depthOf=raw=>{const [b,...p]=(raw||'hoje').replace(/^#\/?/,'').split('/');const deep=p.filter(Boolean).length;return b==='hoje'||!b?0:['rezar','explorar','salvos'].includes(b)||(b==='biblia'&&!deep)?1:2+deep};
@@ -198,6 +202,8 @@ async function render(){
  else if(['biblia','salmos'].includes(base))await (await import('./bible.js')).renderBible(host,{psalm:base==='salmos'});
  else if(['tercos','oracoes','novenas','lectio'].includes(base))await (await import('./prayer.js')).renderPrayer(host,base,slug);
  else if(['musicas','videos'].includes(base))await (await import('./media.js')).renderMedia(host,base,slug);
+ else if(base==='via-sacra')(await import('./viasacra.js')).renderViaSacra(host);
+ else if(base==='confissao')(await import('./confissao.js')).renderConfession(host);
  else if(base==='formacao')await (await import('./formation.js')).renderFormation(host,slug);
  else{host.innerHTML=intro('Navegação','Página não encontrada')+'<a class="btn" href="#hoje">Voltar ao início</a>';return}
  if(id===pageTicket)setTimeout(()=>{if(id===pageTicket)remember(base,host)},500);

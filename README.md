@@ -46,3 +46,10 @@ A aplicação estática está em `app/`. Use essa pasta como raiz de publicaçã
 - `theofides.done` guarda o que foi feito hoje. Liturgia, santo e Lectio contam ao abrir; o terço, só ao terminar.
 - A vela de intenção fica em Rezar.
 - `app/art/inicio-manha.jpg`: O Sermão da Montanha, de Carl Bloch (domínio público, Wikimedia Commons).
+
+## Via-Sacra e Volta à confissão (29/12/2026)
+
+- `app/viasacra.js` (`#via-sacra`): abertura, 14 estações e encerramento. Retoma no mesmo dia (`theofides.viasacra`). Nas sextas da Quaresma, entre 14h e 20h, vira o próximo passo da tela inicial.
+- Pinturas em `app/art/via/`: Giandomenico Tiepolo, igreja de San Polo, Veneza. Fotos de Didier Descouens, CC BY-SA 4.0, Wikimedia Commons, reduzidas para 960 px. O crédito aparece em cada estação e precisa continuar lá.
+- `app/confissao.js` (`#confissao`): cinco passos. As anotações ficam em `privado-theofides.confissao`, fora da cópia de dados, de Continuar e de Recentes, e expiram em 30 dias.
+- Os textos autorais aguardam revisão de um padre ou catequista. Depois da revisão, remova os avisos com a classe `review-note` nos dois arquivos.
