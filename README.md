@@ -55,11 +55,11 @@ A aplicação estática está em `app/`. Use essa pasta como raiz de publicaçã
 
 Para ligar:
 
-1. Crie um projeto no Supabase, na região de São Paulo, e rode `supabase/esquema.sql` no SQL Editor.
+1. Feito em 30/12/2026: projeto `theofides` no Supabase, em São Paulo, com `supabase/esquema.sql` aplicado. A URL e a chave publicável já estão em `conta-config.js`.
 2. Authentication > URL Configuration: Site URL `https://theofides.vercel.app` e a mesma URL com `/` em Redirect URLs.
-3. Google: crie um cliente OAuth no Google Cloud e cole ID e segredo em Authentication > Providers > Google.
+3. Google: crie um cliente OAuth no Google Cloud com o endereço de retorno `https://tugvzjutkstshidhmpqe.supabase.co/auth/v1/callback`, e cole ID e segredo em Authentication > Providers > Google.
 4. E-mail (opcional): configure um SMTP próprio e coloque `{{ .Token }}` no lugar do link nos modelos "Magic link or OTP" e "Confirm sign up".
-5. Preencha `conta-config.js` com a URL, a chave publicável, o responsável e o e-mail de contato. A chave secreta nunca entra no código.
+5. Preencha `owner` e `contact` em `conta-config.js` e ligue `google` ou `email`. A chave secreta nunca entra no código.
 
 ## Imagens
 

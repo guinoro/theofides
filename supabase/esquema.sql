@@ -1,4 +1,4 @@
--- Conta opcional do Theofides. Rode uma vez no SQL Editor do Supabase.
+-- Conta opcional do Theofides. Já aplicado no projeto "theofides" (São Paulo) em 30/12/2026.
 -- Cada pessoa tem uma linha e só enxerga a própria (RLS).
 create table public.contas (
   user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
@@ -27,3 +27,4 @@ create function public.apagar_conta() returns void language sql security definer
 $$;
 revoke all on function public.apagar_conta() from public, anon;
 grant execute on function public.apagar_conta() to authenticated;
+revoke all on function public.contas_data() from public, anon, authenticated;
