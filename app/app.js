@@ -2,10 +2,11 @@ import {startOffline,bindInstallPanel} from './install.js';
 import {sacred} from './art/sacred.js';
 import {groupedMarks,removeMarks} from './marks.js';
 import {icon,esc,readStore,writeStore,savedItems,toggleSaved,isSaved,stopSpeech,toast,haptic,markPrayed,prayedDays,dayStamp,doneToday,markDone,speak,recordedFiles} from './shared.js';
+import {enabled as accountOn,account,startAccount,finishGoogle} from './conta.js';
 const main=document.querySelector('#main');
 const nav=[['hoje','sun','Hoje'],['biblia','book','Bíblia'],['rezar','hands','Rezar'],['salvos','bookmark','Guardados']];
 /* A que aba cada página pertence. O que não está aqui fica em Rezar. */
-const tabOf={hoje:'hoje',abertura:'hoje',liturgia:'hoje',santos:'hoje',ajustes:'hoje',sobre:'hoje',biblia:'biblia',salmos:'biblia',salvos:'salvos',caderno:'salvos'};
+const tabOf={hoje:'hoje',abertura:'hoje',liturgia:'hoje',santos:'hoje',ajustes:'hoje',sobre:'hoje',conta:'hoje',privacidade:'hoje',biblia:'biblia',salmos:'biblia',salvos:'salvos',caderno:'salvos'};
 const tabFor=base=>tabOf[base]||'rezar';
 const entries=[
  ['liturgia','book','Liturgia diária','Leituras da Missa','Palavra','green'],
@@ -33,14 +34,17 @@ const dateKey=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2
 const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const group=key=>entries.find(x=>x[0]===key);
 const navel=(base,mobile=false)=>nav.map(([url,glyph,label])=>`<a href="#${url}" ${url===base?'aria-current="page"':''}>${icon(glyph,mobile?21:17)}<span>${label}</span></a>`).join('');
-const titles={hoje:'Hoje',rezar:'Rezar',explorar:'Rezar',salvos:'Guardados',ajustes:'Preferências',sobre:'Sobre e fontes',...Object.fromEntries(entries.map(x=>[x[0],x[2]]))};
+const titles={hoje:'Hoje',rezar:'Rezar',explorar:'Rezar',salvos:'Guardados',ajustes:'Preferências',sobre:'Sobre e fontes',conta:'Conta',privacidade:'Privacidade',...Object.fromEntries(entries.map(x=>[x[0],x[2]]))};
 const todayFormat=new Intl.DateTimeFormat('pt-BR',{weekday:'long',day:'numeric',month:'long'});
 const searchDialog=document.querySelector('#search-dialog'),query=document.querySelector('#search-input');
 let pageTicket=0,searchList=entries.map(e=>[e[2],'#'+e[0],e[4]+' · '+e[3]]).concat(extra),searchLoaded=false,viewDate='',lastFocus='';
 const listRow=(href,glyph,title,desc,done=false)=>`<a class="day-row${done?' done':''}" href="${esc(href)}"><span class="day-icon">${icon(done?'check':glyph,20)}</span><span class="day-copy"><strong>${esc(title)}</strong>${desc?`<small>${esc(desc)}</small>`:''}${done?'<span class="sr-only">Feito hoje</span>':''}</span>${icon('chevron',16)}</a>`;
 /* Obras em domínio público do Commons, com uma pintura local para quando não houver conexão. */
-const spareArt='./art/verso-deserto.jpg';
-const artImg=(src,alt='')=>`<img src="${esc(src)}" alt="${esc(alt)}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${spareArt}'">`;
+const spareArt='./art/verso-deserto.webp';
+const blur={'./art/inicio-manha.webp':'#8b7a5c','./art/verso-deserto.webp':'#5b4a48','./art/verso-prodigo.webp':'#4a3320'};
+for(const a of Object.values(sacred))if(a.lq)blur[a.src]=blur[a.small]=`url(${a.lq})`;
+/* O fundo é um borrão da própria pintura: a página nunca mostra um buraco enquanto a imagem chega. */
+const artImg=(src,alt='',first=false)=>`<img src="${esc(src)}" alt="${esc(alt)}" ${first?'fetchpriority="high" ':''}decoding="async" style="background:${esc(blur[src]||'#2a352c')} var(--focus,50% 30%)/cover" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='${spareArt}'">`;
 const dayArt=now=>sacred[mysteries[now.getDay()]+'-1']?.src||spareArt;
 function botanical(){let leaves='';for(let i=0;i<7;i++){let x=i*10,y=-i*9;leaves+=`<path d="M${x} ${y}q-13 -3 -16 -20 15 5 16 20m3 -3q15 3 22 -10-15 -2-22 10"/>`}return `<svg class="botanical" aria-hidden="true" viewBox="0 0 115 110"><g transform="translate(21 95)" stroke="currentColor" stroke-width="1" fill="none"><path d="M-12 13Q20 -12 72 -68"/>${leaves}</g></svg>`}
 function dailyVerse(today,summary){
@@ -54,9 +58,9 @@ function applyLit(key){const c=litColors[key]||litColors.green;document.document
 const greetingWord=h=>h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite';
 function moment(now=new Date()){
  const h=now.getHours(),clock=new Intl.DateTimeFormat('pt-BR',{hour:'2-digit',minute:'2-digit'}).format(now);
- if(h>=5&&h<11)return {tag:clock+' · Manhã',title:'Oferecimento da manhã',text:'Entregue a Deus o dia que começa, antes das primeiras tarefas.',href:'#oracoes/oferecimento-da-manha',go:'Rezar agora',art:'./art/inicio-manha.jpg',focus:'50% 25%'};
+ if(h>=5&&h<11)return {tag:clock+' · Manhã',title:'Oferecimento da manhã',text:'Entregue a Deus o dia que começa, antes das primeiras tarefas.',href:'#oracoes/oferecimento-da-manha',go:'Rezar agora',art:'./art/inicio-manha.webp',focus:'50% 25%'};
  if(h>=11&&h<14)return {tag:clock+' · Meio-dia',title:'Ângelus',text:'Ao meio-dia, a Igreja para e recorda a Anunciação do Senhor a Maria.',href:'#oracoes/angelus',go:'Rezar o Ângelus',art:sacred['gozosos-1']?.src,focus:'60% 40%'};
- if(h>=14&&h<17)return {tag:clock+' · Hora da Misericórdia',title:'Terço da Misericórdia',text:'Às três da tarde, a Igreja recorda a morte de Jesus na cruz.',href:'#tercos/misericordia',go:'Rezar o terço',art:'./art/verso-prodigo.jpg',focus:'30% 30%'};
+ if(h>=14&&h<17)return {tag:clock+' · Hora da Misericórdia',title:'Terço da Misericórdia',text:'Às três da tarde, a Igreja recorda a morte de Jesus na cruz.',href:'#tercos/misericordia',go:'Rezar o terço',art:'./art/verso-prodigo.webp',focus:'30% 30%'};
  if(h>=17&&h<20)return {tag:clock+(h<18?' · Fim da tarde':' · Começo da noite'),title:'Mistérios '+mysteries[now.getDay()],text:'Reze o terço do dia, conta a conta, no seu ritmo.',href:'#tercos/hoje',go:'Começar o terço',art:dayArt(now),focus:'50% 30%'};
  return {tag:clock+' · Noite',title:'Exame de consciência',text:'Releia o dia diante de Deus em cinco passos, antes de descansar.',href:'#formacao/exame',go:'Fazer o exame',art:spareArt,focus:'56% 30%'};
 }
@@ -93,7 +97,7 @@ function renderHome(container,summary={}){
   ['lectio','#lectio','candle','Lectio Divina','Leitura orante guiada']
  ].filter(x=>x[1]!==mo.href).slice(0,3);
  container.innerHTML=`<div class="home-intro"><div><h1>${greetingWord(now.getHours())}${greeting?', <em>'+esc(greeting)+'</em>':''}.</h1><p class="today-line">${todayFormat.format(now)}</p></div>${summary.season?`<a class="lit-chip" href="#liturgia/${date}" title="Abrir o calendário litúrgico"><i></i>${esc(summary.season)}</a>`:''}</div>
- <div class="home-grid"><article class="next-step"><span class="next-art" style="--focus:${mo.focus}">${artImg(mo.art||spareArt)}</span><div class="next-copy"><span class="next-tag">${esc(mo.tag)}</span><h2>${esc(mo.title)}</h2><p>${esc(mo.text)}</p><a class="next-btn" href="${mo.href}">${esc(mo.go)}</a></div></article>
+ <div class="home-grid"><article class="next-step"><span class="next-art" style="--focus:${mo.focus}">${artImg(mo.art||spareArt,'',true)}</span><div class="next-copy"><span class="next-tag">${esc(mo.tag)}</span><h2>${esc(mo.title)}</h2><p>${esc(mo.text)}</p><a class="next-btn" href="${mo.href}">${esc(mo.go)}</a></div></article>
  <section class="home-day" aria-label="Para hoje"><div class="day-list">${day.map(([k,href,g,t,d])=>listRow(href,g,t,d,done.has(k))).join('')}${continueRow(day.map(x=>x[1]).concat(mo.href))}</div>${weekStrip()}</section>
  <article class="verse-card"><div class="verse-top"><h2 class="verse-label">Versículo do dia</h2><div class="verse-actions"><button id="share-verse" class="verse-save" title="Criar imagem do versículo" aria-label="Criar imagem do versículo">${icon('image',20)}</button><button id="save-verse" class="verse-save ${isSaved(savedId)?'marked':''}" title="Salvar versículo" aria-label="Salvar versículo" aria-pressed="${isSaved(savedId)}">${icon('bookmark',20)}</button></div></div><blockquote>${esc(v.line)}</blockquote><a class="verse-ref" href="${v.link}">${esc(v.ref)}</a>${botanical()}</article></div>`;
  container.querySelector('#save-verse').onclick=e=>{const b=e.currentTarget,fresh=toggleSaved(savedId,v.ref+' · '+v.line,v.link);b.classList.toggle('marked',fresh);b.setAttribute('aria-pressed',String(fresh));b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');haptic()};
@@ -107,16 +111,16 @@ function bindCandle(container){
 function intro(kicker,title,desc=''){return `<header class="page-intro"><h1>${esc(title)}</h1>${desc?`<p>${esc(desc)}</p>`:''}</header>`}
 function renderPray(root){
  const now=new Date(),tiles=[
-  ['tercos/hoje','Terço','Mistérios '+mysteries[now.getDay()],dayArt(now),'50% 30%'],
-  ['novenas','Novenas','Nove dias de oração',sacred['novena-sao-jose']?.src,'50% 20%'],
-  ['tercos/misericordia','Misericórdia','Terço das três da tarde','./art/verso-prodigo.jpg','30% 28%'],
+  ['tercos/hoje','Terço','Mistérios '+mysteries[now.getDay()],sacred[mysteries[now.getDay()]+'-1']?.small||spareArt,'50% 30%'],
+  ['novenas','Novenas','Nove dias de oração',sacred['novena-sao-jose']?.small,'50% 20%'],
+  ['tercos/misericordia','Misericórdia','Terço das três da tarde','./art/verso-prodigo.webp','30% 28%'],
   ['formacao/exame','Exame de consciência','Cinco passos com calma',spareArt,'56% 30%']];
  const list=(title,keys)=>`<section class="pray-list"><h2>${title}</h2><div class="day-list">${keys.map(k=>{const e=group(k);return listRow('#'+k,e[1],e[2],e[3])}).join('')}</div></section>`;
  root.innerHTML=intro('','Rezar')+`<div class="pray-tiles">${tiles.map(([href,t,d,src,focus])=>`<a class="pray-tile" href="#${href}" style="--focus:${focus}">${artImg(src||spareArt)}<span><strong>${t}</strong><small>${d}</small></span></a>`).join('')}</div>${candleCard()}<div class="pray-lists">${list('Orar com a Palavra',['oracoes','lectio','salmos','liturgia'])}${list('Aprender e escutar',['formacao','santos','musicas','videos'])}</div>`;
  bindCandle(root);
 }
 function renderSaved(root){
- root.innerHTML=intro('Seu espaço','Guardados','Seus versículos destacados e as páginas que você guardou.')+`<div class="saved-tabs" role="group" aria-label="O que mostrar"><button type="button" class="chip" data-tab="marks">Destaques</button><button type="button" class="chip" data-tab="pages">Páginas</button></div><div class="saved-list"></div><a class="journal-link" href="#caderno">${icon('journal',23)}<span><strong>Diário espiritual</strong><small>Suas intenções e reflexões</small></span>${icon('chevron',17)}</a>`;
+ root.innerHTML=intro('Seu espaço','Guardados','Seus versículos destacados e as páginas que você guardou.')+`<div class="saved-tabs" role="group" aria-label="O que mostrar"><button type="button" class="chip" data-tab="marks">Destaques</button><button type="button" class="chip" data-tab="pages">Páginas</button></div><div class="saved-list"></div><a class="journal-link" href="#caderno">${icon('journal',23)}<span><strong>Diário espiritual</strong><small>Suas intenções e reflexões</small></span>${icon('chevron',17)}</a>${account()?'':accountRow()}`;
  const list=root.querySelector('.saved-list');let tab=groupedMarks().length?'marks':'pages';
  root.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;draw()});
  function drawMarks(){const a=groupedMarks();list.innerHTML=a.length?a.map((m,i)=>`<article class="mk-card" data-mark="${m.color}"><div class="mk-head"><h2><a href="${esc(m.href)}">${esc(m.ref)}</a></h2><button type="button" class="icon-button" data-image="${i}" aria-label="Criar imagem de ${esc(m.ref)}">${icon('image',20)}</button><button type="button" class="icon-button" data-unmark="${i}" aria-label="Remover destaque de ${esc(m.ref)}">${icon('trash',17)}</button></div><p>${esc(m.text)}</p>${m.note?`<p class="mk-note-text">${esc(m.note)}</p>`:''}</article>`).join(''):`<div class="empty panel"><span class="tile-icon tone-gold">${icon('pen',26)}</span><h2>Seus destaques ficam aqui</h2><p>Na Bíblia, toque em um versículo para dar cor, anotar ou criar uma imagem.</p><a class="btn btn-primary" href="#biblia">Abrir a Bíblia</a></div>`;
@@ -143,9 +147,11 @@ function setTheme(pref,origin){
  const vt=document.startViewTransition(go);vt.finished.finally(()=>root.classList.remove('theme-vt'));
 }
 function setScale(v){const n=Math.min(1.4,Math.max(.85,Number(v)||1));writeStore('theofides.readScale',n);document.documentElement.style.setProperty('--read-scale',String(n))}
+/* Só aparece quando a conta está configurada (conta-config.js). */
+const accountRow=()=>{if(!accountOn)return '';const me=account();return `<div class="day-list account-row">${listRow('#conta','saint',me?'Sua conta':'Entrar ou criar conta',me?me.email:'Opcional. Leve preferências e salvos a outro aparelho')}</div>`};
 function renderSettings(root){
  const voiceMode=readStore('theofides.voiceMode','gravada')==='aparelho'?'aparelho':'gravada';const pref=themePref(),scale=Number(readStore('theofides.readScale',1))||1,haptics=readStore('theofides.haptics',true);
- root.innerHTML=intro('Seu espaço','Preferências','Ajuste a capela ao seu jeito de rezar. Tudo fica guardado neste aparelho.')+`<div class="settings-grid">
+ root.innerHTML=intro('Seu espaço','Preferências',account()?'Ajuste a capela ao seu jeito de rezar. Suas escolhas vão com a sua conta.':'Ajuste a capela ao seu jeito de rezar. Tudo fica guardado neste aparelho.')+accountRow()+`<div class="settings-grid">
  <form class="panel stack settings-form"><h2>Você</h2><label class="label">Como quer ser chamado?<input name="nickname" class="field" value="${esc(name())}" maxlength="32" autocomplete="given-name" placeholder="Seu nome"></label><label class="label">Velocidade da narração<select class="field" name="rate">${[.75,.85,1,1.15,1.25,1.5].map(n=>`<option value="${n}">${String(n).replace('.',',')}×</option>`).join('')}</select></label><label class="row" style="font-weight:600"><input type="checkbox" name="haptics" ${haptics?'checked':''} style="width:20px;height:20px;accent-color:var(--green)"> Vibrar levemente a cada conta do terço</label><div><button class="btn btn-primary">Salvar preferências</button></div></form>
  <article class="panel stack"><h2>Leitura</h2><div><p class="label" id="theme-label">Tema</p><div class="seg" role="group" aria-labelledby="theme-label">${[['auto','auto','Automático'],['dia','sun','Dia'],['noite','moon','Noite']].map(([k,g,l])=>`<button type="button" data-theme-pref="${k}" aria-pressed="${pref===k}">${icon(g,16)} ${l}</button>`).join('')}</div><p class="muted" style="font-size:.85rem;margin-top:8px">O automático segue o modo claro ou escuro do aparelho.</p></div>
  <label class="label">Tamanho do texto de leitura<div class="scale-row"><span>A</span><input type="range" name="scale" min="0.85" max="1.4" step="0.05" value="${scale}" aria-valuetext="${Math.round(scale*100)}%"><span>A</span></div></label><p class="scale-sample">O Senhor é meu pastor, nada me faltará. Em verdes prados ele me faz descansar.</p>
@@ -157,7 +163,7 @@ function renderSettings(root){
  root.querySelectorAll('[data-theme-pref]').forEach(b=>b.onclick=()=>{setTheme(b.dataset.themePref,b);root.querySelectorAll('[data-theme-pref]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
  const range=root.querySelector('[name=scale]');range.oninput=()=>{setScale(range.value);range.setAttribute('aria-valuetext',Math.round(range.value*100)+'%')};
  root.querySelector('[data-export]').onclick=()=>{const data={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('theofides.'))data[k]=localStorage.getItem(k)}const blob=new Blob([JSON.stringify({app:'theofides',version:1,saved:new Date().toISOString(),data},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='theofides-copia-'+dateKey()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Cópia baixada.')};
- root.querySelector('[data-import]').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const json=JSON.parse(await file.text());if(json.app!=='theofides'||typeof json.data!=='object')throw 0;Object.entries(json.data).forEach(([k,v])=>{if(k.startsWith('theofides.')&&typeof v==='string')localStorage.setItem(k,v)});toast('Cópia restaurada.');paintTheme();profileBadge()}catch{toast('Este arquivo não é uma cópia do Theofides.')}e.target.value=''};
+ root.querySelector('[data-import]').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const json=JSON.parse(await file.text());if(json.app!=='theofides'||typeof json.data!=='object')throw 0;Object.entries(json.data).forEach(([k,v])=>{if(k.startsWith('theofides.')&&typeof v==='string')localStorage.setItem(k,v)});window.dispatchEvent(new CustomEvent('theofides:store',{detail:'theofides.saved'}));toast('Cópia restaurada.');paintTheme();profileBadge()}catch{toast('Este arquivo não é uma cópia do Theofides.')}e.target.value=''};
  root.querySelectorAll('[data-voice-pref]').forEach(b=>b.onclick=()=>{writeStore('theofides.voiceMode',b.dataset.voicePref);root.querySelectorAll('[data-voice-pref]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));stopSpeech()});
  const test=root.querySelector('[data-voice-test]');test.onclick=()=>{if(test.dataset.on){stopSpeech();test.dataset.on='';test.innerHTML=icon('play',16)+' Ouvir exemplo';return}test.dataset.on='1';test.innerHTML=icon('stop',16)+' Parar';const done=()=>{test.dataset.on='';test.innerHTML=icon('play',16)+' Ouvir exemplo'};speak('Glória ao Pai. Glória ao Pai, ao Filho e ao Espírito Santo. Como era no princípio, agora e sempre. Amém.',done,done)};
  root.querySelector('[data-audio-download]').onclick=async e=>{const b=e.currentTarget,status=root.querySelector('[data-audio-status]');b.disabled=true;const files=await recordedFiles();let ok=0;for(const f of files){try{const r=await fetch(f);if(r.ok){await r.arrayBuffer();ok++}}catch{}if(!status.isConnected)return;status.textContent='Baixando orações gravadas: '+ok+' de '+files.length}status.textContent=ok===files.length?'Orações gravadas prontas para ouvir offline.':'Parte das gravações não baixou. Confira a conexão e tente de novo.';b.disabled=false};
@@ -170,7 +176,7 @@ const sources=[
  ['Santa Sé','Documentos da Igreja, Catecismo e Rosário.','https://www.vatican.va/archive/cathechism_po/index_new/prima-pagina-cic_po.html']
 ];
 function renderAbout(root){
- root.innerHTML=intro('Theofides','Sobre e fontes','A Theofides é uma capela digital independente, em português do Brasil.')+`<div class="about-grid"><article class="panel stack"><h2>Fontes de leitura</h2>${sources.map(([t,d,u])=>`<a class="source-item" href="${u}" target="_blank" rel="noopener noreferrer"><strong>${t} ${icon('external',14)}</strong><span>${d}</span></a>`).join('')}</article><article class="panel stack"><h2>Sobre o conteúdo</h2><p>As referências da Missa seguem o calendário brasileiro indicado na seção de liturgia. Para a proclamação na celebração, consulte o Lecionário aprovado. O leitor bíblico traz uma tradução independente, identificada nos créditos.</p><p>As novenas autorais, as meditações e os instrumentais criados para a capela são identificados em suas páginas. A Bíblia é narrada pela voz em português disponível no aparelho.</p><h3>Seu espaço pessoal</h3><p>Favoritos, anotações e progresso ficam no navegador em que você usa a capela. Limpar os dados do navegador remove esses registros.</p></article></div>`;
+ root.innerHTML=intro('Theofides','Sobre e fontes','A Theofides é uma capela digital independente, em português do Brasil.')+`<div class="about-grid"><article class="panel stack"><h2>Fontes de leitura</h2>${sources.map(([t,d,u])=>`<a class="source-item" href="${u}" target="_blank" rel="noopener noreferrer"><strong>${t} ${icon('external',14)}</strong><span>${d}</span></a>`).join('')}</article><article class="panel stack"><h2>Sobre o conteúdo</h2><p>As referências da Missa seguem o calendário brasileiro indicado na seção de liturgia. Para a proclamação na celebração, consulte o Lecionário aprovado. O leitor bíblico traz uma tradução independente, identificada nos créditos.</p><p>As novenas autorais, as meditações e os instrumentais criados para a capela são identificados em suas páginas. A Bíblia é narrada pela voz em português disponível no aparelho.</p><h3>Seu espaço pessoal</h3><p>Favoritos, anotações e progresso ficam no navegador em que você usa a capela. Limpar os dados do navegador remove esses registros${accountOn?', menos o que estiver guardado na sua conta':''}.</p><a class="text-link" href="#privacidade">Privacidade</a></article></div>`;
 }
 function profileBadge(){const n=name().trim()[0];const b=document.querySelector('#profile');if(n)b.textContent=n.toLocaleUpperCase('pt-BR');else b.innerHTML=icon('sparkle',17)}
 const contentBases=['liturgia','santos','biblia','salmos','tercos','oracoes','novenas','lectio','musicas','videos','formacao'];
@@ -194,6 +200,7 @@ async function render(){
  try{
  if(base==='hoje'||base==='abertura'){const quick=await Promise.race([import('./daily.js'),new Promise(r=>setTimeout(()=>r(null),350))]);if(id!==pageTicket)return;if(quick){renderHome(host,quick.getDaySummary(new Date()));return}renderHome(host);const d=await import('./daily.js');if(id===pageTicket){renderHome(host,d.getDaySummary(new Date()));host.querySelectorAll(':scope>*').forEach(x=>x.style.animation='none')}return}
  if(base==='rezar'||base==='explorar')return renderPray(host);if(base==='salvos')return renderSaved(host);if(base==='caderno')return renderJournal(host);if(base==='ajustes')return renderSettings(host);if(base==='sobre')return renderAbout(host);
+ if(base==='conta'||base==='privacidade'){const m=await import('./conta-tela.js');if(id!==pageTicket)return;if(base==='conta'){m.renderAccount(host,googleResult);googleResult=''}else m.renderPrivacy(host);return}
  if(['liturgia','santos'].includes(base))await (await import('./daily.js')).renderDaily(host,{saint:base==='santos'});
  else if(['biblia','salmos'].includes(base))await (await import('./bible.js')).renderBible(host,{psalm:base==='salmos'});
  else if(['tercos','oracoes','novenas','lectio'].includes(base))await (await import('./prayer.js')).renderPrayer(host,base,slug);
@@ -239,4 +246,12 @@ function settleLabels(scope){scope.querySelectorAll('.eyebrow').forEach(el=>{con
 new MutationObserver(()=>settleLabels(main)).observe(main,{childList:true,subtree:true});
 paintTheme();
 startOffline();
+/* A conta mudou algo neste aparelho: atualiza a aparência e as páginas que mostram esses dados. */
+window.addEventListener('theofides:conta',e=>{if(!e.detail.changed)return;paintTheme();document.documentElement.style.setProperty('--read-scale',String(Math.min(1.4,Math.max(.85,Number(readStore('theofides.readScale',1))||1))));profileBadge();if(['','#hoje','#salvos'].includes(location.hash))render()});
+let googleResult='';
+if(/[?&](code|error)=/.test(location.search))googleResult=await finishGoogle();
+startAccount();
+/* Com a tela pronta, busca em segundo plano as imagens das próximas páginas. */
+const warm=()=>{for(const src of [sacred[mysteries[new Date().getDay()]+'-1']?.small,sacred['novena-sao-jose']?.small,'./art/verso-prodigo.webp',dayArt(new Date())])if(src)new Image().src=src;import('./daily.js').then(d=>d.saintImage(d.getDaySummary(new Date()).saint)).then(i=>{if(i){const p=new Image();p.src=i.src}}).catch(()=>{})};
+if(!navigator.connection?.saveData)setTimeout(()=>(window.requestIdleCallback||setTimeout)(warm),2500);
 render().finally(()=>window.theofidesSplash?.ready());

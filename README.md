@@ -46,3 +46,22 @@ A aplicação estática está em `app/`. Use essa pasta como raiz de publicaçã
 - `theofides.done` guarda o que foi feito hoje. Liturgia, santo e Lectio contam ao abrir; o terço, só ao terminar.
 - A vela de intenção fica em Rezar.
 - `app/art/inicio-manha.jpg`: O Sermão da Montanha, de Carl Bloch (domínio público, Wikimedia Commons).
+
+## Conta opcional
+
+- O login só aparece quando `app/conta-config.js` tem `url`, `key`, `contact` e pelo menos uma forma de entrada (`google` ou `email`). Sem isso, o app funciona como antes.
+- Sincroniza: nome, tema, ajustes de leitura e voz, páginas salvas, destaques com notas, dias de oração e Caminho da Quaresma. Diário, velas e confissão nunca saem do aparelho.
+- `app/sincroniza.js` junta os dados (sem rede), `app/conta.js` cuida da sessão e do envio, `app/conta-tela.js` desenha `#conta` e `#privacidade`.
+
+Para ligar:
+
+1. Crie um projeto no Supabase, na região de São Paulo, e rode `supabase/esquema.sql` no SQL Editor.
+2. Authentication > URL Configuration: Site URL `https://theofides.vercel.app` e a mesma URL com `/` em Redirect URLs.
+3. Google: crie um cliente OAuth no Google Cloud e cole ID e segredo em Authentication > Providers > Google.
+4. E-mail (opcional): configure um SMTP próprio e coloque `{{ .Token }}` no lugar do link nos modelos "Magic link or OTP" e "Confirm sign up".
+5. Preencha `conta-config.js` com a URL, a chave publicável, o responsável e o e-mail de contato. A chave secreta nunca entra no código.
+
+## Imagens
+
+- As pinturas ficam em `app/art/obras/` (800 px e miniatura `-p` de 440 px), e não mais no Wikimedia. `app/art/sacred.js` guarda o crédito, o tamanho e um borrão (`lq`) mostrado enquanto a imagem chega.
+- `index.html` adianta a pintura do início conforme o horário. Ao mudar os horários de `moment()`, mude lá também.

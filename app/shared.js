@@ -33,7 +33,7 @@ const aliases={'book-open':'book','book-marked':'bible','book-heart':'bible','ca
 export const icon=(name,size=20)=>`<svg class="icon" aria-hidden="true" width="${Number(size)||20}" height="${Number(size)||20}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${paths[aliases[name]||name]||paths.sparkle}</svg>`;
 export const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function readStore(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
-export function writeStore(key,data){try{localStorage.setItem(key,JSON.stringify(data));return true}catch{toast('O armazenamento deste navegador está indisponível.');return false}}
+export function writeStore(key,data){try{localStorage.setItem(key,JSON.stringify(data));window.dispatchEvent(new CustomEvent('theofides:store',{detail:key}));return true}catch{toast('O armazenamento deste navegador está indisponível.');return false}}
 export function savedItems(){let a=readStore('theofides.saved',[]);return Array.isArray(a)?a:[]}
 export function isSaved(id){return savedItems().some(v=>v.id===id)}
 export function toggleSaved(id,title,href){
