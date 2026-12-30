@@ -1,0 +1,6 @@
+{
+  "headers": [
+    {"source": "/art/(.*)\\.(webp|jpg)", "headers": [{"key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=604800"}]},
+    {"source": "/fonts/(.*)\\.woff2", "headers": [{"key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=604800"}]}
+  ]
+}

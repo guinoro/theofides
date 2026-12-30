@@ -1,7 +1,7 @@
 import {speak, stopSpeech, toggleSaved, isSaved, esc, haptic, markPrayed, markDone, icon} from './shared.js';
 import {sacred} from './art/sacred.js';
 /* Obra de arte real (Wikimedia Commons) com crédito; some se não carregar. */
-function art(key,cls=''){const a=sacred[key];if(!a)return '';return '<figure class="art-figure '+cls+'"><img src="'+a.src+'" alt="'+esc(a.title+', '+a.artist)+'" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.f){this.closest(\'figure\').remove()}else{this.dataset.f=1;this.src=\''+a.orig+'\'}"><figcaption>'+esc(a.title)+' · '+esc(a.artist)+' · <a href="'+a.page+'" target="_blank" rel="noopener">'+esc(a.license)+', Wikimedia Commons</a></figcaption></figure>'}
+function art(key,cls=''){const a=sacred[key];if(!a)return '';return '<figure class="art-figure '+cls+'"><img src="'+a.src+'" alt="'+esc(a.title+', '+a.artist)+'"'+(a.w?' width="'+a.w+'" height="'+a.h+'" style="background:url('+a.lq+') center/cover"':'')+' decoding="async" referrerpolicy="no-referrer" onerror="if(this.dataset.f){this.closest(\'figure\').remove()}else{this.dataset.f=1;this.src=\''+a.orig+'\'}"><figcaption>'+esc(a.title)+' · '+esc(a.artist)+' · <a href="'+a.page+'" target="_blank" rel="noopener">'+esc(a.license)+', Wikimedia Commons</a>'+(a.small?' (reduzida)':'')+'</figcaption></figure>'}
 
 const ROSARY_URL='https://www.vatican.va/special/rosary/documents/misteri_po.html';
 const MERCY_URL='https://www.vaticannews.va/pt/oracoes/terco-da-divina-misericordia.html';
@@ -109,7 +109,7 @@ const markButton='<button type="button" class="btn" data-mark>Salvar nos favorit
 function head(over,title,desc=''){return '<header class="dv-head"><h1 class="section-title">'+esc(title)+'</h1><p class="meta-line">'+esc(over)+'</p>'+(desc?'<p class="muted">'+esc(desc)+'</p>':'')+'</header>';}
 function linkCard(href,title,detail,over,thumb){
  const a=thumb&&sacred[thumb];
- return '<a class="dv-card panel'+(a?' has-thumb':'')+'" href="'+href+'">'+(a?'<img class="dv-thumb" src="'+a.src+'" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span class="eyebrow">'+esc(over)+'</span><h2>'+esc(title)+'</h2><p>'+esc(detail)+'</p></a>';
+ return '<a class="dv-card panel'+(a?' has-thumb':'')+'" href="'+href+'">'+(a?'<img class="dv-thumb" src="'+(a.small||a.src)+'" alt=""'+(a.lq?' style="background:url('+a.lq+') center 30%/cover"':' loading="lazy"')+' decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">':'')+'<span class="eyebrow">'+esc(over)+'</span><h2>'+esc(title)+'</h2><p>'+esc(detail)+'</p></a>';
 }
 function back(href,label){return '<a class="dv-back" href="'+href+'">'+icon('left',14)+' '+esc(label)+'</a>';}
 function rosaries(root,slug){

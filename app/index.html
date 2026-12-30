@@ -14,6 +14,8 @@
 <script>
 /* Tema antes da pintura: evita o clarão branco à noite. */
 (function(){try{var t=JSON.parse(localStorage.getItem('theofides.theme'))||'auto';var s=JSON.parse(localStorage.getItem('theofides.readScale'))||1;var d=document.documentElement;if(t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'noite':'dia';d.dataset.theme=t;d.style.setProperty('--read-scale',String(Math.min(1.4,Math.max(.85,Number(s)||1))))}catch(e){document.documentElement.dataset.theme='dia'}})();
+/* Adianta a pintura do início enquanto o resto do app carrega. Segue os horários de moment(), em app.js. */
+(function(){if(!/^#?(hoje)?$/.test(location.hash))return;var d=new Date(),h=d.getHours(),t=['gloriosos','gozosos','dolorosos','gloriosos','luminosos','dolorosos','gozosos'][d.getDay()];var f=h>=5&&h<11?'inicio-manha':h>=11&&h<14?'obras/gozosos-1':h>=14&&h<17?'verso-prodigo':h>=17&&h<20?'obras/'+t+'-1':'verso-deserto';var l=document.createElement('link');l.rel='preload';l.as='image';l.href='./art/'+f+'.webp';l.setAttribute('fetchpriority','high');document.head.appendChild(l)})();
 </script>
 <title>Theofides · Sua capela diária</title></head>
 <body>

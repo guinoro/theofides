@@ -1,196 +1,293 @@
-/* Imagens reais do Wikimedia Commons (obras em domínio público ou fotos com licença livre). Carregadas direto do Commons, com crédito. */
+/* Imagens reais do Wikimedia Commons (obras em domínio público ou fotos com licença livre), com crédito.
+   src: cópia reduzida no próprio site; small: miniatura; lq: borrão mostrado enquanto carrega; orig: endereço no Commons, usado se a cópia falhar. */
 export const sacred={
 "novena-aparecida": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Imagem_Aparecida_2.JPG/960px-Imagem_Aparecida_2.JPG",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Imagem_Aparecida_2.JPG",
+"src": "./art/obras/novena-aparecida.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Imagem_Aparecida_2.JPG/960px-Imagem_Aparecida_2.JPG",
 "page": "https://commons.wikimedia.org/wiki/File:Imagem_Aparecida_2.JPG",
 "title": "Imagem de Nossa Senhora Aparecida no Santuário Nacional",
 "artist": "Juliana Bastos Marques",
-"license": "CC BY-SA 3.0"
+"license": "CC BY-SA 3.0",
+"w": 800,
+"h": 1067,
+"small": "./art/obras/novena-aparecida-p.webp",
+"lq": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoKAA4ABABoJZACdAEWzLR10XAAAP39D6z+kpPp1zDEPcqCDwnWeySow8H//gVkQb4AR71y3nfbci4+ttFg0FnIBogAAA=="
 },
 "novena-sao-jose": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Guido_Reni_-_Saint_Joseph_and_the_Christ_Child_-_Google_Art_Project.jpg/960px-Guido_Reni_-_Saint_Joseph_and_the_Christ_Child_-_Google_Art_Project.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Guido_Reni_-_Saint_Joseph_and_the_Christ_Child_-_Google_Art_Project.jpg",
+"src": "./art/obras/novena-sao-jose.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Guido_Reni_-_Saint_Joseph_and_the_Christ_Child_-_Google_Art_Project.jpg/960px-Guido_Reni_-_Saint_Joseph_and_the_Christ_Child_-_Google_Art_Project.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Guido_Reni_-_Saint_Joseph_and_the_Christ_Child_-_Google_Art_Project.jpg",
 "title": "São José com o Menino Jesus",
 "artist": "Guido Reni",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 963,
+"small": "./art/obras/novena-sao-jose-p.webp",
+"lq": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADQAQCdASoMAA4ABABoJbACdADx8TS8VAD+72WUpRo/gsufKHE947mAtAK5p+cDlJA5D69Dn3oxaHhvEwrs8PF4RfpjG7vjyYrqoTftFQAAAA=="
 },
 "novena-espirito-santo": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Pentecost%C3%A9s_%28El_Greco%2C_c._1600%29_Prado.jpg/960px-Pentecost%C3%A9s_%28El_Greco%2C_c._1600%29_Prado.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Pentecost%C3%A9s_%28El_Greco%2C_c._1600%29_Prado.jpg",
+"src": "./art/obras/novena-espirito-santo.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Pentecost%C3%A9s_%28El_Greco%2C_c._1600%29_Prado.jpg/960px-Pentecost%C3%A9s_%28El_Greco%2C_c._1600%29_Prado.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Pentecost%C3%A9s_%28El_Greco%2C_c._1600%29_Prado.jpg",
 "title": "Pentecostes",
 "artist": "El Greco",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 1738,
+"small": "./art/obras/novena-espirito-santo-p.webp",
+"lq": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAQCdASoGAA4ABABoJQBOgB6PcJSoAP5M1zj8fW1BqGP+uDM4TwSAhv+oQsNdaIDuhAAA"
 },
 "novena-santa-teresinha": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Statue_de_sainte_Th%C3%A9r%C3%A8se_de_Lisieux_d%C3%A9tail.jpg/960px-Statue_de_sainte_Th%C3%A9r%C3%A8se_de_Lisieux_d%C3%A9tail.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/0/01/Statue_de_sainte_Th%C3%A9r%C3%A8se_de_Lisieux_d%C3%A9tail.jpg",
+"src": "./art/obras/novena-santa-teresinha.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/01/Statue_de_sainte_Th%C3%A9r%C3%A8se_de_Lisieux_d%C3%A9tail.jpg/960px-Statue_de_sainte_Th%C3%A9r%C3%A8se_de_Lisieux_d%C3%A9tail.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Statue_de_sainte_Th%C3%A9r%C3%A8se_de_Lisieux_d%C3%A9tail.jpg",
 "title": "Estátua de Santa Teresinha do Menino Jesus",
 "artist": "ManoSolo13241324",
-"license": "CC BY-SA 4.0"
+"license": "CC BY-SA 4.0",
+"w": 800,
+"h": 1200,
+"small": "./art/obras/novena-santa-teresinha-p.webp",
+"lq": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACwAQCdASoJAA4ABABoJYwAAhR9IooAAP6Bs1hKRIio1udXZBNZEk7aD5pfoxPKJoN5b1mEOLv2CP6Ygmo4ADf/6m7qoWUDU4gAAA=="
 },
 "lectio-bom-pastor": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Bernhard_Plockhorst_-_Good_Shephard.jpg/960px-Bernhard_Plockhorst_-_Good_Shephard.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/a/a7/Bernhard_Plockhorst_-_Good_Shephard.jpg",
+"src": "./art/obras/lectio-bom-pastor.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/Bernhard_Plockhorst_-_Good_Shephard.jpg/960px-Bernhard_Plockhorst_-_Good_Shephard.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Bernhard_Plockhorst_-_Good_Shephard.jpg",
 "title": "O Bom Pastor",
 "artist": "Bernhard Plockhorst",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 1177,
+"small": "./art/obras/lectio-bom-pastor-p.webp",
+"lq": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADwAQCdASoKAA4ABABoJZACdAD5ejIwfAAA/rIpavhi4m+OuNN90SGYq5f8xW6ts+2ORuW9oBgDjL0ThEnqz1O70Fm86wSk52yotI5gAAA="
 },
 "lectio-emaus": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/1602-3_Caravaggio%2CSupper_at_Emmaus_National_Gallery%2C_London.jpg/960px-1602-3_Caravaggio%2CSupper_at_Emmaus_National_Gallery%2C_London.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/4/4d/1602-3_Caravaggio%2CSupper_at_Emmaus_National_Gallery%2C_London.jpg",
+"src": "./art/obras/lectio-emaus.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/1602-3_Caravaggio%2CSupper_at_Emmaus_National_Gallery%2C_London.jpg/960px-1602-3_Caravaggio%2CSupper_at_Emmaus_National_Gallery%2C_London.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:1602-3_Caravaggio%2CSupper_at_Emmaus_National_Gallery%2C_London.jpg",
 "title": "Ceia em Emaús",
 "artist": "Caravaggio",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 568,
+"small": "./art/obras/lectio-emaus-p.webp",
+"lq": "data:image/webp;base64,UklGRj4AAABXRUJQVlA4IDIAAAAQAgCdASoOAAoABABoJYwCdAEPDpxAXsAAAP7u3C55xycEyvb+HPlE+JbJUG1ikwAAAA=="
 },
 "lectio-videira": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Christ_the_True_Vine_icon_%28Athens%2C_16th_century%29.jpg",
+"src": "./art/obras/lectio-videira.webp",
 "orig": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Christ_the_True_Vine_icon_%28Athens%2C_16th_century%29.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Christ_the_True_Vine_icon_%28Athens%2C_16th_century%29.jpg",
 "title": "Cristo, a Videira verdadeira (ícone, séc. XVI)",
 "artist": "Autor desconhecido",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 589,
+"h": 800,
+"small": "./art/obras/lectio-videira-p.webp",
+"lq": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADQAQCdASoKAA4ABABoJbACdADIPVtUgAD79Fg+NrbSy7CyjEDllnaCDq3FpZkG3jn8aZHSsH45fnfutbvyOd6VKxmRXAAA"
 },
 "lectio-samaritano": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Vincent_van_Gogh_-_The_Good_Samaritan%2C_1890_-_Google_Art_Project.jpg/960px-Vincent_van_Gogh_-_The_Good_Samaritan%2C_1890_-_Google_Art_Project.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Vincent_van_Gogh_-_The_Good_Samaritan%2C_1890_-_Google_Art_Project.jpg",
+"src": "./art/obras/lectio-samaritano.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Vincent_van_Gogh_-_The_Good_Samaritan%2C_1890_-_Google_Art_Project.jpg/960px-Vincent_van_Gogh_-_The_Good_Samaritan%2C_1890_-_Google_Art_Project.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Vincent_van_Gogh_-_The_Good_Samaritan%2C_1890_-_Google_Art_Project.jpg",
 "title": "O Bom Samaritano (segundo Delacroix)",
 "artist": "Vincent van Gogh",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 976,
+"small": "./art/obras/lectio-samaritano-p.webp",
+"lq": "data:image/webp;base64,UklGRkoAAABXRUJQVlA4ID4AAAAwAgCdASoLAA4ABABoJZACdADREpf6sUc9AADg2S76fbJ8+zIuj62LME/cuVcOrS9r1NNFoyLGM7m/CSAAAA=="
 },
 "lectio-marta-e-maria": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Johannes_%28Jan%29_Vermeer_-_Christ_in_the_House_of_Martha_and_Mary_-_Google_Art_Project.jpg/960px-Johannes_%28Jan%29_Vermeer_-_Christ_in_the_House_of_Martha_and_Mary_-_Google_Art_Project.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/4/4f/Johannes_%28Jan%29_Vermeer_-_Christ_in_the_House_of_Martha_and_Mary_-_Google_Art_Project.jpg",
+"src": "./art/obras/lectio-marta-e-maria.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Johannes_%28Jan%29_Vermeer_-_Christ_in_the_House_of_Martha_and_Mary_-_Google_Art_Project.jpg/960px-Johannes_%28Jan%29_Vermeer_-_Christ_in_the_House_of_Martha_and_Mary_-_Google_Art_Project.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Johannes_%28Jan%29_Vermeer_-_Christ_in_the_House_of_Martha_and_Mary_-_Google_Art_Project.jpg",
 "title": "Cristo na casa de Marta e Maria",
 "artist": "Johannes Vermeer",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 925,
+"small": "./art/obras/lectio-marta-e-maria-p.webp",
+"lq": "data:image/webp;base64,UklGRlIAAABXRUJQVlA4IEYAAADwAQCdASoMAA4ABABoJZACdADdkvYNpmIA/vDdqUIMmeIeHAM2UHrisnorBPIBzdDqY5MIo3YXRzuAoSOhjeNAZiKiQAAA"
 },
 "gozosos-1": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Fra_Angelico_-_The_Annunciation_-_WGA0455.jpg/960px-Fra_Angelico_-_The_Annunciation_-_WGA0455.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/a/a2/Fra_Angelico_-_The_Annunciation_-_WGA0455.jpg",
+"src": "./art/obras/gozosos-1.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a2/Fra_Angelico_-_The_Annunciation_-_WGA0455.jpg/960px-Fra_Angelico_-_The_Annunciation_-_WGA0455.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Fra_Angelico_-_The_Annunciation_-_WGA0455.jpg",
 "title": "A Anunciação",
 "artist": "Fra Angelico",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 633,
+"small": "./art/obras/gozosos-1-p.webp",
+"lq": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAADwAQCdASoOAAsABABoJYgCdADhgkVWBzAA/r6FFTg9QO5ceEcvjvXU84LSVhinjq3RibBmwopdfciKBxOsP+2VFS9TzBtixSP0Fd7FxQAAAA=="
 },
 "gozosos-2": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Visitation_by_Domenico_Ghirlandaio.jpg/960px-Visitation_by_Domenico_Ghirlandaio.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/8/82/Visitation_by_Domenico_Ghirlandaio.jpg",
+"src": "./art/obras/gozosos-2.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Visitation_by_Domenico_Ghirlandaio.jpg/960px-Visitation_by_Domenico_Ghirlandaio.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Visitation_by_Domenico_Ghirlandaio.jpg",
 "title": "A Visitação",
 "artist": "Domenico Ghirlandaio",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 836,
+"small": "./art/obras/gozosos-2-p.webp",
+"lq": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACwAQCdASoNAA4ABABoJQAAS5WC898AAP7u3NxVvi++BLc9A7eqcY3fJ6xTe3psjKV6ZPkgUHgAAA=="
 },
 "gozosos-4": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/9/95/Giotto_di_Bondone_-_No._19_Scenes_from_the_Life_of_Christ_-_3._Presentation_of_Christ_at_the_Temple_-_WGA09197.jpg",
+"src": "./art/obras/gozosos-4.webp",
 "orig": "https://upload.wikimedia.org/wikipedia/commons/9/95/Giotto_di_Bondone_-_No._19_Scenes_from_the_Life_of_Christ_-_3._Presentation_of_Christ_at_the_Temple_-_WGA09197.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Giotto_di_Bondone_-_No._19_Scenes_from_the_Life_of_Christ_-_3._Presentation_of_Christ_at_the_Temple_-_WGA09197.jpg",
 "title": "A Apresentação no Templo",
 "artist": "Giotto",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 808,
+"small": "./art/obras/gozosos-4-p.webp",
+"lq": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAwAgCdASoOAA4ABABoJZACdAEWD022xTEj2AD+0G88BqhY8kDZBRC+E/j9nF2K2dKJJKOtN34tFf0OraaWNNFJ9tH4P2zSkgAAAA=="
 },
 "gozosos-5": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Albrecht_D%C3%BCrer_-_Jesus_among_the_Doctors_-_Google_Art_Project.jpg/960px-Albrecht_D%C3%BCrer_-_Jesus_among_the_Doctors_-_Google_Art_Project.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/6/64/Albrecht_D%C3%BCrer_-_Jesus_among_the_Doctors_-_Google_Art_Project.jpg",
+"src": "./art/obras/gozosos-5.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Albrecht_D%C3%BCrer_-_Jesus_among_the_Doctors_-_Google_Art_Project.jpg/960px-Albrecht_D%C3%BCrer_-_Jesus_among_the_Doctors_-_Google_Art_Project.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Albrecht_D%C3%BCrer_-_Jesus_among_the_Doctors_-_Google_Art_Project.jpg",
 "title": "Jesus entre os doutores",
 "artist": "Albrecht Dürer",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 642,
+"small": "./art/obras/gozosos-5-p.webp",
+"lq": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAADwAQCdASoOAAsABABoJagCdAD8HrFyyAAA/s4EweFXtAT6BgDZzGMz+54nn7nKQxl4rHMdUG0ewDpHupaSsVVqR1bbcuJJWIxRkJRhex+buAAA"
 },
 "luminosos-1": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Andrea_del_Verrocchio%2C_Leonardo_da_Vinci_-_Baptism_of_Christ_-_Uffizi.jpg/960px-Andrea_del_Verrocchio%2C_Leonardo_da_Vinci_-_Baptism_of_Christ_-_Uffizi.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Andrea_del_Verrocchio%2C_Leonardo_da_Vinci_-_Baptism_of_Christ_-_Uffizi.jpg",
+"src": "./art/obras/luminosos-1.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bc/Andrea_del_Verrocchio%2C_Leonardo_da_Vinci_-_Baptism_of_Christ_-_Uffizi.jpg/960px-Andrea_del_Verrocchio%2C_Leonardo_da_Vinci_-_Baptism_of_Christ_-_Uffizi.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Andrea_del_Verrocchio%2C_Leonardo_da_Vinci_-_Baptism_of_Christ_-_Uffizi.jpg",
 "title": "O Batismo de Cristo",
 "artist": "Andrea del Verrocchio e Leonardo da Vinci",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 952,
+"small": "./art/obras/luminosos-1-p.webp",
+"lq": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoMAA4ABABoJZACdAECtj4ZfPEYAM4oi2bQigqYVAFFhhkQ2DW9cDfUEyjaNLtnOhjS0d9YCGdgae9EcW7/DXEbfxSu6AAA"
 },
 "luminosos-3": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Bloch-SermonOnTheMount.jpg/960px-Bloch-SermonOnTheMount.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/9/96/Bloch-SermonOnTheMount.jpg",
+"src": "./art/obras/luminosos-3.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Bloch-SermonOnTheMount.jpg/960px-Bloch-SermonOnTheMount.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Bloch-SermonOnTheMount.jpg",
 "title": "O Sermão da Montanha",
 "artist": "Carl Bloch",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 898,
+"small": "./art/obras/luminosos-3-p.webp",
+"lq": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQAgCdASoMAA4ABABoJQBOgB6UaoIbRK4AAP7tsvSlNC/pnJDXGp2ZEgtVLlrQlCJRdXLO1cn3aw5oo9W7o4cDPOZoxVHf+uIIwFgBcoAAAA=="
 },
 "luminosos-4": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Transfiguration_Raphael.jpg/960px-Transfiguration_Raphael.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/5/51/Transfiguration_Raphael.jpg",
+"src": "./art/obras/luminosos-4.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Transfiguration_Raphael.jpg/960px-Transfiguration_Raphael.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Transfiguration_Raphael.jpg",
 "title": "A Transfiguração",
 "artist": "Rafael",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 1206,
+"small": "./art/obras/luminosos-4-p.webp",
+"lq": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAAAQAgCdASoJAA4ABABoJYwCdAD0OYyE97PkAP3G7N6s5MqeXzYmv88oL70YEO5vGifNJIFaOR24kGkIJ94dJJdpeoo1WWGOzM8JqAAA"
 },
 "luminosos-5": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg/960px-The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/4/48/The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg",
+"src": "./art/obras/luminosos-5.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/48/The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg/960px-The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:The_Last_Supper_-_Leonardo_Da_Vinci_-_High_Resolution_32x16.jpg",
 "title": "A Última Ceia",
 "artist": "Leonardo da Vinci",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 400,
+"small": "./art/obras/luminosos-5-p.webp",
+"lq": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoOAAcABABoJQBOgCK1zlWVQAD+5muyZzT8UrOrZZmQSwLgLW1lLj6QZ4UoIWoXAAA="
 },
 "dolorosos-1": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Mantegna%2C_Andrea_-_Agony_in_the_Garden_-_National_Gallery%2C_London.jpg/960px-Mantegna%2C_Andrea_-_Agony_in_the_Garden_-_National_Gallery%2C_London.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/a/a3/Mantegna%2C_Andrea_-_Agony_in_the_Garden_-_National_Gallery%2C_London.jpg",
+"src": "./art/obras/dolorosos-1.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Mantegna%2C_Andrea_-_Agony_in_the_Garden_-_National_Gallery%2C_London.jpg/960px-Mantegna%2C_Andrea_-_Agony_in_the_Garden_-_National_Gallery%2C_London.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Mantegna%2C_Andrea_-_Agony_in_the_Garden_-_National_Gallery%2C_London.jpg",
 "title": "A Agonia no Horto",
 "artist": "Andrea Mantegna",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 620,
+"small": "./art/obras/dolorosos-1-p.webp",
+"lq": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADwAQCdASoOAAsABABoJZACdH8AExSJqwAA/tthNObVY+2iX0sw+dj9OsURSzqmOJIoQN5AAAA="
 },
 "dolorosos-2": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/The_Flagellation_of_Christ-Caravaggio_%281607%29.jpg/960px-The_Flagellation_of_Christ-Caravaggio_%281607%29.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/a/ad/The_Flagellation_of_Christ-Caravaggio_%281607%29.jpg",
+"src": "./art/obras/dolorosos-2.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/The_Flagellation_of_Christ-Caravaggio_%281607%29.jpg/960px-The_Flagellation_of_Christ-Caravaggio_%281607%29.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:The_Flagellation_of_Christ-Caravaggio_%281607%29.jpg",
 "title": "A Flagelação de Cristo",
 "artist": "Caravaggio",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 1082,
+"small": "./art/obras/dolorosos-2-p.webp",
+"lq": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAABQAgCdASoKAA4ABABoJYwCdAEO9bLAu7z7s4AA/vV0xis4nMvdN6Ei1ep2d3+J048mkNlIbkAtwgofTaTrsHHuQ8TwAA=="
 },
 "dolorosos-3": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Michelangelo_Merisi%2C_called_Caravaggio_-_The_Crowning_with_Thorns_-_Google_Art_Project.jpg/960px-Michelangelo_Merisi%2C_called_Caravaggio_-_The_Crowning_with_Thorns_-_Google_Art_Project.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/5/52/Michelangelo_Merisi%2C_called_Caravaggio_-_The_Crowning_with_Thorns_-_Google_Art_Project.jpg",
+"src": "./art/obras/dolorosos-3.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/Michelangelo_Merisi%2C_called_Caravaggio_-_The_Crowning_with_Thorns_-_Google_Art_Project.jpg/960px-Michelangelo_Merisi%2C_called_Caravaggio_-_The_Crowning_with_Thorns_-_Google_Art_Project.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Michelangelo_Merisi%2C_called_Caravaggio_-_The_Crowning_with_Thorns_-_Google_Art_Project.jpg",
 "title": "A Coroação de espinhos",
 "artist": "Caravaggio",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 607,
+"small": "./art/obras/dolorosos-3-p.webp",
+"lq": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAAAQAgCdASoOAAsABABoJZACdAED9PFoG+xAAP7luu4n4bZfkzp+pOp2/m8e+araNVId6LrE9Td3fTVe3JxAwLkfEXbm71MJunAAAA=="
 },
 "gloriosos-1": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Piero_della_Francesca_-_Resurrection_-_WGA17609.jpg/960px-Piero_della_Francesca_-_Resurrection_-_WGA17609.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Piero_della_Francesca_-_Resurrection_-_WGA17609.jpg",
+"src": "./art/obras/gloriosos-1.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/eb/Piero_della_Francesca_-_Resurrection_-_WGA17609.jpg/960px-Piero_della_Francesca_-_Resurrection_-_WGA17609.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Piero_della_Francesca_-_Resurrection_-_WGA17609.jpg",
 "title": "A Ressurreição",
 "artist": "Piero della Francesca",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 849,
+"small": "./art/obras/gloriosos-1-p.webp",
+"lq": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAAAQAgCdASoNAA4ABABoJZgCdAEN5DHIGwiAAP4LSfQbuSB+O0l5D0oyxB5eX85tx+EIzjH+g2PwTySyi3thE5Bre6T2PRcNrqbYaGRsAAA="
 },
 "gloriosos-2": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Giotto_di_Bondone_-_No._38_Scenes_from_the_Life_of_Christ_-_22._Ascension_-_WGA09226.jpg/960px-Giotto_di_Bondone_-_No._38_Scenes_from_the_Life_of_Christ_-_22._Ascension_-_WGA09226.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/0/04/Giotto_di_Bondone_-_No._38_Scenes_from_the_Life_of_Christ_-_22._Ascension_-_WGA09226.jpg",
+"src": "./art/obras/gloriosos-2.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/04/Giotto_di_Bondone_-_No._38_Scenes_from_the_Life_of_Christ_-_22._Ascension_-_WGA09226.jpg/960px-Giotto_di_Bondone_-_No._38_Scenes_from_the_Life_of_Christ_-_22._Ascension_-_WGA09226.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Giotto_di_Bondone_-_No._38_Scenes_from_the_Life_of_Christ_-_22._Ascension_-_WGA09226.jpg",
 "title": "A Ascensão",
 "artist": "Giotto",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 742,
+"small": "./art/obras/gloriosos-2-p.webp",
+"lq": "data:image/webp;base64,UklGRloAAABXRUJQVlA4IE4AAADQAQCdASoOAA0ABABoJQBWABaX5pdwAAD+0MXFfoL7gv/F4bs+wmTl/Ep/pgZuDIqN8O9TJaSdm+z7nCeB94z8SEnJ9wZpgdhnhf7QAAA="
 },
 "gloriosos-3": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Pentecost%C3%A9s_%28El_Greco%2C_c._1600%29_Prado.jpg/960px-Pentecost%C3%A9s_%28El_Greco%2C_c._1600%29_Prado.jpg",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Pentecost%C3%A9s_%28El_Greco%2C_c._1600%29_Prado.jpg",
+"src": "./art/obras/gloriosos-3.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Pentecost%C3%A9s_%28El_Greco%2C_c._1600%29_Prado.jpg/960px-Pentecost%C3%A9s_%28El_Greco%2C_c._1600%29_Prado.jpg",
 "page": "https://commons.wikimedia.org/wiki/File:Pentecost%C3%A9s_%28El_Greco%2C_c._1600%29_Prado.jpg",
 "title": "Pentecostes",
 "artist": "El Greco",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 1738,
+"small": "./art/obras/gloriosos-3-p.webp",
+"lq": "data:image/webp;base64,UklGRkAAAABXRUJQVlA4IDQAAACwAQCdASoGAA4ABABoJQBOgB6PcJSoAP5M1zj8fW1BqGP+uDM4TwSAhv+oQsNdaIDuhAAA"
 },
 "gloriosos-4": {
-"src": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Basilica_di_Santa_Maria_Gloriosa_dei_Frari_-_The_Assumption.JPG/960px-Basilica_di_Santa_Maria_Gloriosa_dei_Frari_-_The_Assumption.JPG",
-"orig": "https://upload.wikimedia.org/wikipedia/commons/e/ed/Basilica_di_Santa_Maria_Gloriosa_dei_Frari_-_The_Assumption.JPG",
+"src": "./art/obras/gloriosos-4.webp",
+"orig": "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ed/Basilica_di_Santa_Maria_Gloriosa_dei_Frari_-_The_Assumption.JPG/960px-Basilica_di_Santa_Maria_Gloriosa_dei_Frari_-_The_Assumption.JPG",
 "page": "https://commons.wikimedia.org/wiki/File:Basilica_di_Santa_Maria_Gloriosa_dei_Frari_-_The_Assumption.JPG",
 "title": "A Assunção da Virgem",
 "artist": "Ticiano",
-"license": "Domínio público"
+"license": "Domínio público",
+"w": 800,
+"h": 1200,
+"small": "./art/obras/gloriosos-4-p.webp",
+"lq": "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoJAA4ABABoJQBOgB5Qrh0IAAD+7Nf0rvslTj4Vs5CTYpa7XgWd24KXScJS5aXgAAA="
 },
 "gloriosos-5": {
 "src": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Fra_Angelico_-_Le_Couronnement_de_la_Vierge%2C_INV_314%2C_0000344180_OG.jpg/960px-Fra_Angelico_-_Le_Couronnement_de_la_Vierge%2C_INV_314%2C_0000344180_OG.jpg",
